@@ -486,6 +486,127 @@ button {
 
 
 
+/* ==============================
+   SKILLS SECTION - RESPONSIVE
+================================ */
+
+.skills-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+}
+
+/* Skill Card */
+.skill-card {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    height: auto;
+    min-width: 0;
+
+    padding: 22px 18px;
+
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-bottom: 3px solid #2563eb;
+    border-radius: 10px;
+
+    transition: transform 0.25s ease,
+                border-color 0.25s ease;
+}
+
+/* Hover */
+.skill-card:hover {
+    transform: translateY(-3px);
+    border-color: #2563eb;
+}
+
+/* Number */
+.skill-number {
+    display: inline-flex;
+    align-items: center;
+
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+
+    margin-bottom: 20px;
+}
+
+/* Title */
+.skill-card h3 {
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 18px;
+}
+
+/* Skill List */
+.skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: auto;
+}
+
+/* Skill Badge */
+.skill-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 9px 12px;
+
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+
+    transition: all 0.2s ease;
+}
+
+/* Icons */
+.skill-item i {
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* Badge Hover */
+.skill-item:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #2563eb;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+    .skills-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .skills-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .skill-card {
+        padding: 20px 16px;
+    }
+}
+
+
+
+
+
+
 
 
 .floating-note {
