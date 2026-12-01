@@ -2183,3 +2183,470 @@ body::before {
     transform: scale(.96);
     box-shadow: none;
 }
+
+
+
+/* =====================================================
+   SA PORTFOLIO — FUTURE INTERACTION SYSTEM
+   ===================================================== */
+
+/* 01. GLOBAL SPOTLIGHT */
+
+body {
+    --mouse-x: 50%;
+    --mouse-y: 50%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 9990;
+        pointer-events: none;
+
+        background: radial-gradient(
+            380px circle at var(--mouse-x) var(--mouse-y),
+            rgba(37, 99, 235, 0.055),
+            transparent 75%
+        );
+    }
+}
+
+/* 02. SCROLL PROGRESS */
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10001;
+
+    width: var(--scroll-progress, 0%);
+    height: 3px;
+
+    background: linear-gradient(
+        90deg,
+        #2563eb,
+        #7c3aed,
+        #06b6d4
+    );
+
+    box-shadow: 0 0 12px rgba(37, 99, 235, .45);
+}
+
+/* 03. CUSTOM CURSOR */
+
+@media (hover: hover) and (pointer: fine) {
+    body {
+        cursor: none;
+    }
+
+    a, button {
+        cursor: none;
+    }
+
+    .custom-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+
+        width: 34px;
+        height: 34px;
+
+        border: 1px solid rgba(37, 99, 235, .8);
+        border-radius: 50%;
+
+        pointer-events: none;
+        z-index: 10005;
+
+        margin: -17px 0 0 -17px;
+
+        transition:
+            width .25s ease,
+            height .25s ease,
+            border-color .25s ease,
+            background .25s ease;
+
+        will-change: transform;
+    }
+
+    .custom-cursor-dot {
+        position: fixed;
+        top: 0;
+        left: 0;
+
+        width: 5px;
+        height: 5px;
+
+        border-radius: 50%;
+        background: #2563eb;
+
+        pointer-events: none;
+        z-index: 10006;
+
+        margin: -2.5px 0 0 -2.5px;
+
+        will-change: transform;
+    }
+
+    .custom-cursor.cursor-hover {
+        width: 54px;
+        height: 54px;
+
+        margin: -27px 0 0 -27px;
+
+        background: rgba(37, 99, 235, .08);
+        border-color: #2563eb;
+    }
+
+    .custom-cursor.cursor-click {
+        width: 26px;
+        height: 26px;
+
+        margin: -13px 0 0 -13px;
+    }
+
+    input, textarea {
+        cursor: text;
+    }
+}
+
+/* 04. SCROLL REVEAL */
+
+.reveal-item {
+    opacity: 0;
+
+    transform: translateY(35px);
+
+    transition:
+        opacity .8s cubic-bezier(.2, .7, .2, 1),
+        transform .8s cubic-bezier(.2, .7, .2, 1);
+
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-item.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 05. 3D INTERACTIVE CARDS */
+
+.project-card,
+.skill-card {
+    transform-style: preserve-3d;
+    will-change: transform;
+
+    transition:
+        transform .35s cubic-bezier(.2, .7, .2, 1),
+        box-shadow .35s ease;
+}
+
+.project-card.is-tilting,
+.skill-card.is-tilting {
+    transform:
+        perspective(1000px)
+        rotateX(var(--tilt-x, 0deg))
+        rotateY(var(--tilt-y, 0deg))
+        translateY(-5px);
+
+    box-shadow:
+        0 20px 45px rgba(15, 23, 42, .12);
+}
+
+/* 06. CARD SPOTLIGHT */
+
+.project-card,
+.skill-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.project-card::after,
+.skill-card::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    pointer-events: none;
+
+    opacity: 0;
+
+    background: radial-gradient(
+        260px circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
+        rgba(37, 99, 235, .12),
+        transparent 75%
+    );
+
+    transition: opacity .3s ease;
+}
+
+.project-card.is-tilting::after,
+.skill-card.is-tilting::after {
+    opacity: 1;
+}
+
+/* 07. MAGNETIC BUTTON */
+
+.button,
+.nav-contact {
+    transition:
+        transform .25s cubic-bezier(.2, .7, .2, 1),
+        box-shadow .3s ease,
+        background .3s ease;
+}
+
+.button.is-pressed {
+    transform: scale(.96) !important;
+}
+
+/* 08. HEADER SCROLL */
+
+.site-header {
+    transition:
+        box-shadow .35s ease,
+        background .35s ease;
+}
+
+.site-header.header-scrolled {
+    box-shadow:
+        0 8px 35px rgba(15, 23, 42, .09);
+}
+
+/* 09. COMMAND PALETTE */
+
+.command-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10010;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    padding: 15vh 20px 30px;
+    -webkit-backdrop-filter: blur(12px);
+    background: rgba(8, 12, 25, .55);
+    backdrop-filter: blur(12px);
+    
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition:
+        opacity .25s ease,
+        visibility .25s ease;
+}
+
+.command-overlay.is-active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.command-panel {
+    width: 100%;
+    max-width: 560px;
+
+    overflow: hidden;
+
+    background: #101827;
+    color: #fff;
+
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 16px;
+
+    box-shadow:
+        0 30px 100px rgba(0, 0, 0, .35);
+
+    transform: translateY(-15px) scale(.97);
+
+    transition: transform .25s ease;
+}
+
+.command-overlay.is-active .command-panel {
+    transform: translateY(0) scale(1);
+}
+
+.command-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 18px;
+
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+
+.command-symbol {
+    color: #60a5fa;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.command-input {
+    flex: 1;
+    min-width: 0;
+
+    color: #fff;
+    background: transparent;
+
+    border: none;
+    outline: none;
+
+    font: inherit;
+    font-size: 14px;
+}
+
+.command-input::placeholder {
+    color: #8490a3;
+}
+
+.command-header kbd {
+    padding: 5px 8px;
+
+    color: #aab5c5;
+    background: #253147;
+
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+.command-results {
+    padding: 10px;
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+.command-item {
+    width: 100%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    padding: 14px;
+
+    color: #fff;
+    background: transparent;
+
+    border: 0;
+    border-radius: 9px;
+
+    text-align: left;
+    font: inherit;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        transform .2s ease;
+}
+
+.command-item:hover,
+.command-item:focus-visible {
+    background: rgba(59, 130, 246, .16);
+    transform: translateX(4px);
+    outline: none;
+}
+
+.command-name {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.command-detail {
+    color: #8490a3;
+    font-size: 11px;
+    text-align: right;
+}
+
+.command-empty {
+    padding: 20px;
+    color: #94a3b8;
+    font-size: 13px;
+    text-align: center;
+}
+
+.command-footer {
+    display: flex;
+    justify-content: space-between;
+
+    padding: 13px 18px;
+
+    color: #8490a3;
+    background: rgba(255, 255, 255, .03);
+
+    border-top: 1px solid rgba(255, 255, 255, .08);
+
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+/* 10. MOBILE & ACCESSIBILITY */
+
+@media (max-width: 600px) {
+    .command-overlay {
+        padding: 12vh 14px 20px;
+    }
+
+    .command-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .command-detail {
+        text-align: left;
+    }
+
+    .command-footer {
+        font-size: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+
+    .reveal-item {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.hero-role {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.role-indicator {
+    width: 8px;
+    height: 8px;
+    background: #2563eb;
+    border-radius: 50%;
+    box-shadow: 0 0 12px #2563eb;
+    animation: rolePulse 1.8s infinite;
+}
+
+@keyframes rolePulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: .4;
+        transform: scale(.7);
+    }
+}
