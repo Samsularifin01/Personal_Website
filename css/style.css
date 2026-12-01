@@ -1320,3 +1320,866 @@ button {
         width: 100%;
     }
 }
+
+
+
+/* ========================================
+   MODERN MINIMALIST ANIMATION
+======================================== */
+
+/* Hero entrance */
+.hero-content {
+    animation: fadeUp 0.8s ease both;
+}
+
+.hero-art {
+    animation: fadeScale 1s ease both;
+}
+
+/* Floating decoration */
+.shape-one {
+    animation: float 4s ease-in-out infinite;
+}
+
+.shape-two {
+    animation: float 5s ease-in-out infinite reverse;
+}
+
+.shape-three {
+    animation: rotate 10s linear infinite;
+}
+
+/* Card hover */
+.skill-card,
+.experience-card,
+.project-card {
+    transition:
+        transform 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+.skill-card:hover,
+.experience-card:hover,
+.project-card:hover {
+    transform: translateY(-6px);
+}
+
+/* Button interaction */
+.button {
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.button:hover {
+    transform: translateY(-3px);
+}
+
+/* Project image */
+.project-image {
+    transition: transform 0.5s ease;
+}
+
+.project-card:hover .project-image {
+    transform: scale(1.05);
+}
+
+/* Keyframes */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeScale {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+
+
+/* ==========================================
+   CREATIVE DEVELOPER ANIMATION
+   Samsul Arifin Portfolio
+========================================== */
+
+/* 1. HERO TEXT REVEAL */
+.hero-content .eyebrow,
+.hero-content h1,
+.hero-content h2,
+.hero-content .hero-description,
+.hero-content .hero-actions,
+.hero-content .social-links {
+    animation: creativeReveal 0.8s cubic-bezier(.2,.7,.2,1) both;
+}
+
+.hero-content h1 {
+    animation-delay: .12s;
+}
+
+.hero-content h2 {
+    animation-delay: .22s;
+}
+
+.hero-content .hero-description {
+    animation-delay: .32s;
+}
+
+.hero-content .hero-actions {
+    animation-delay: .42s;
+}
+
+.hero-content .social-links {
+    animation-delay: .52s;
+}
+
+/* 2. HERO PHOTO */
+.hero-art {
+    animation: creativeAppear 1s cubic-bezier(.2,.7,.2,1) both;
+    animation-delay: .25s;
+}
+
+.profile-card {
+    transition: transform .5s cubic-bezier(.2,.7,.2,1);
+}
+
+.profile-photo {
+    transition: transform .6s cubic-bezier(.2,.7,.2,1);
+}
+
+/* 3. FLOATING DECORATION */
+.shape-one {
+    animation: creativeFloat 4s ease-in-out infinite;
+}
+
+.shape-two {
+    animation: creativeFloat 5s ease-in-out infinite reverse;
+}
+
+.shape-three {
+    transform-origin: center;
+    animation: creativeRotate 12s linear infinite;
+}
+
+.floating-note {
+    animation: noteFloat 4s ease-in-out infinite;
+}
+
+/* 4. SCROLL REVEAL */
+.reveal-item {
+    opacity: 0;
+    transform: translateY(35px);
+    transition:
+        opacity .8s ease,
+        transform .8s cubic-bezier(.2,.7,.2,1);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-item.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 5. CREATIVE CARD HOVER */
+.skill-card,
+.experience-card,
+.project-card {
+    transform-style: preserve-3d;
+    transition:
+        transform .4s cubic-bezier(.2,.7,.2,1),
+        box-shadow .4s ease;
+    will-change: transform;
+}
+
+.skill-card:hover,
+.experience-card:hover,
+.project-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 35px rgba(37, 99, 235, .12);
+}
+
+/* 6. PROJECT IMAGE INTERACTION */
+.project-visual {
+    overflow: hidden;
+}
+
+.project-image {
+    transition:
+        transform .7s cubic-bezier(.2,.7,.2,1),
+        filter .4s ease;
+}
+
+.project-card:hover .project-image {
+    transform: scale(1.07);
+    filter: saturate(1.12);
+}
+
+/* 7. SKILL ICON INTERACTION */
+.skill-item i {
+    display: inline-block;
+    transition: transform .3s ease;
+}
+
+.skill-item:hover i {
+    transform: translateY(-4px) rotate(-8deg) scale(1.15);
+}
+
+/* 8. BUTTON INTERACTION */
+.button {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease,
+        background .3s ease;
+}
+
+.button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 20px rgba(37, 99, 235, .16);
+}
+
+.button:active {
+    transform: scale(.97);
+}
+
+.text-link span {
+    display: inline-block;
+    transition: transform .3s ease;
+}
+
+.text-link:hover span {
+    transform: translate(5px, -3px);
+}
+
+/* 9. NAVIGATION UNDERLINE */
+.nav-links a:not(.nav-contact) {
+    position: relative;
+}
+
+.nav-links a:not(.nav-contact)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -5px;
+    width: 0;
+    height: 2px;
+    background: #2563eb;
+    transition: width .3s ease;
+}
+
+.nav-links a:not(.nav-contact):hover::after {
+    width: 100%;
+}
+
+/* 10. EXPERIENCE ACCENT */
+.experience-icon {
+    transition:
+        transform .4s ease,
+        border-radius .4s ease;
+}
+
+.experience-card:hover .experience-icon {
+    transform: rotate(-8deg) scale(1.06);
+    border-radius: 14px;
+}
+
+/* 11. CONTACT INTERACTION */
+.contact-details a {
+    display: inline-block;
+    transition:
+        color .3s ease,
+        transform .3s ease;
+}
+
+.contact-details a:hover {
+    color: #2563eb;
+    transform: translateX(6px);
+}
+
+/* 12. KEYFRAMES */
+@keyframes creativeReveal {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+        filter: blur(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+@keyframes creativeAppear {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(.92);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes creativeFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-14px);
+    }
+}
+
+@keyframes creativeRotate {
+    from {
+        transform: rotate(0);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes noteFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+/* 13. ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .reveal-item {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* 14. MOBILE PERFORMANCE */
+@media (max-width: 680px) {
+    .skill-card:hover,
+    .experience-card:hover,
+    .project-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .floating-note {
+        animation-duration: 5s;
+    }
+}
+
+
+/* ==========================================
+   MODERN CREATIVE DEVELOPER — VISUAL UPGRADE
+   ========================================== */
+
+:root {
+    --accent: #2563eb;
+    --accent-light: #60a5fa;
+    --glow: rgba(37, 99, 235, .16);
+    --ease-modern: cubic-bezier(.2, .75, .25, 1);
+}
+
+/* 1. SCROLL PROGRESS BAR */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    width: var(--scroll-progress, 0%);
+    height: 3px;
+    background: linear-gradient(90deg, #2563eb, #60a5fa, #93c5fd);
+    transition: width .08s linear;
+}
+
+/* 2. MODERN HERO BACKGROUND */
+.hero {
+    position: relative;
+    isolation: isolate;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 5%;
+    right: -140px;
+    width: 480px;
+    height: 480px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(37, 99, 235, .13),
+        rgba(96, 165, 250, .06) 45%,
+        transparent 70%
+    );
+    filter: blur(12px);
+    animation: heroGlow 9s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 8%;
+    bottom: 8%;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(96,165,250,.09), transparent 70%);
+    pointer-events: none;
+}
+
+@keyframes heroGlow {
+    from {
+        transform: translate3d(0, 0, 0) scale(.9);
+    }
+    to {
+        transform: translate3d(-35px, 25px, 0) scale(1.15);
+    }
+}
+
+/* 3. HERO TYPOGRAPHY */
+.hero h1 {
+    letter-spacing: -4.5px;
+}
+
+.hero h1 .highlight {
+    background: linear-gradient(110deg, #1d4ed8, #3b82f6, #60a5fa);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientText 5s ease infinite;
+}
+
+@keyframes gradientText {
+    0%, 100% { background-position: 0% center; }
+    50% { background-position: 100% center; }
+}
+
+.status-dot {
+    position: relative;
+    box-shadow: 0 0 0 5px rgba(46, 182, 125, .10);
+}
+
+.status-dot::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 1px solid rgba(46, 182, 125, .5);
+    border-radius: 50%;
+    animation: statusPulse 2s ease-out infinite;
+}
+
+@keyframes statusPulse {
+    from { transform: scale(.8); opacity: .9; }
+    to { transform: scale(1.8); opacity: 0; }
+}
+
+/* 4. PROFILE CARD */
+.profile-card {
+    box-shadow: 0 25px 60px rgba(37, 99, 235, .18);
+    transition: box-shadow .4s ease, transform .5s var(--ease-modern);
+}
+
+.hero-art:hover .profile-card {
+    box-shadow: 0 30px 75px rgba(37, 99, 235, .25);
+}
+
+.art-card-back {
+    box-shadow: 0 20px 45px rgba(255, 209, 102, .18);
+}
+
+.floating-note {
+    box-shadow: 0 12px 30px rgba(15, 23, 42, .12);
+    border-color: rgba(37, 99, 235, .12);
+}
+
+/* 5. SECTION HEADING */
+.section-title {
+    letter-spacing: -2.5px;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* 6. SKILL CARD */
+.skill-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #fff, #fbfdff);
+    box-shadow: 0 5px 20px rgba(15, 23, 42, .025);
+}
+
+.skill-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #2563eb, #93c5fd);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .45s var(--ease-modern);
+}
+
+.skill-card:hover::before {
+    transform: scaleX(1);
+}
+
+.skill-card-top > i {
+    transition: transform .4s var(--ease-modern), color .3s ease;
+}
+
+.skill-card:hover .skill-card-top > i {
+    transform: translateY(-5px) rotate(-8deg) scale(1.12);
+    color: #60a5fa;
+}
+
+/* 7. EXPERIENCE CARD */
+.experience-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 13px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, .035);
+}
+
+.experience-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(37,99,235,.07), transparent 70%);
+    pointer-events: none;
+}
+
+.experience-icon {
+    box-shadow: 0 8px 18px rgba(37, 99, 235, .2);
+}
+
+/* 8. PROJECT CARD */
+.project-card {
+    position: relative;
+    border-radius: 13px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
+    background: #fff;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition:
+        transform .35s var(--ease-modern),
+        box-shadow .35s ease,
+        border-color .35s ease;
+}
+
+.project-card:hover {
+    box-shadow: 0 22px 50px rgba(37, 99, 235, .13);
+    border-color: #bfdbfe;
+}
+
+.project-visual {
+    position: relative;
+    background-color: #eff6ff;
+}
+
+.project-visual::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+        135deg,
+        rgba(37,99,235,.08),
+        transparent 55%
+    );
+    pointer-events: none;
+}
+
+.project-image {
+    transition: transform .8s var(--ease-modern), filter .5s ease;
+}
+
+.project-card:hover .project-image {
+    transform: scale(1.075);
+    filter: saturate(1.12);
+}
+
+.project-label {
+    z-index: 3;
+    padding: 7px 11px;
+    color: #fff;
+    background: rgba(37, 99, 235, .92);
+    border-radius: 5px;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.project-info {
+    position: relative;
+    background: #fff;
+}
+
+.project-info h3 {
+    transition: color .3s ease;
+}
+
+.project-card:hover .project-info h3 {
+    color: var(--accent);
+}
+
+/* 9. CONTACT SECTION */
+.contact-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    background: linear-gradient(125deg, #172033, #1e3a6b 100%);
+    box-shadow: 0 20px 55px rgba(23, 37, 84, .15);
+}
+
+.contact-box::after {
+    content: "";
+    position: absolute;
+    top: -160px;
+    right: -100px;
+    width: 350px;
+    height: 350px;
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 35px rgba(255,255,255,.025),
+        0 0 0 75px rgba(255,255,255,.02);
+    pointer-events: none;
+}
+
+.contact-details a {
+    position: relative;
+    z-index: 1;
+}
+
+/* 10. BUTTONS */
+.button {
+    border-radius: 8px;
+    transition:
+        transform .3s var(--ease-modern),
+        box-shadow .3s ease,
+        background .3s ease;
+}
+
+.button-primary {
+    box-shadow: 0 7px 18px rgba(37, 99, 235, .18);
+}
+
+.button-primary:hover {
+    box-shadow: 0 12px 28px rgba(37, 99, 235, .28);
+}
+
+/* 11. NAVIGATION */
+.site-header {
+    background: rgba(255, 255, 255, 0.92);
+    /* Dukungan Safari */
+    -webkit-backdrop-filter: blur(16px);
+    /* Browser modern lainnya */
+    backdrop-filter: blur(16px);
+}
+
+.nav-links a.active:not(.nav-contact) {
+    color: var(--accent);
+}
+
+.nav-links a.active:not(.nav-contact)::after {
+    width: 100%;
+}
+
+/* 12. SCROLL REVEAL */
+.reveal-item {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+        opacity .75s var(--ease-modern),
+        transform .75s var(--ease-modern);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-item.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 13. TILT INTERACTION */
+.project-card.is-tilting,
+.skill-card.is-tilting {
+    transform:
+        perspective(1000px)
+        rotateX(var(--tilt-x, 0deg))
+        rotateY(var(--tilt-y, 0deg))
+        translateY(-5px);
+}
+
+.project-card::before,
+.skill-card::after {
+    pointer-events: none;
+}
+
+.project-card.is-tilting::before,
+.skill-card.is-tilting::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: radial-gradient(
+        circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
+        rgba(255,255,255,.24),
+        transparent 45%
+    );
+    opacity: .8;
+}
+
+/* 14. FOOTER */
+.footer {
+    background: #fff;
+}
+
+.back-to-top {
+    transition: color .25s ease, transform .25s ease;
+}
+
+.back-to-top:hover {
+    transform: translateY(-3px);
+}
+
+/* 15. RESPONSIVE */
+@media (max-width: 900px) {
+    .hero::before {
+        width: 350px;
+        height: 350px;
+        right: -180px;
+    }
+
+    .contact-box {
+        border-radius: 13px;
+    }
+}
+
+@media (max-width: 680px) {
+    .hero h1 {
+        letter-spacing: -3px;
+    }
+
+    .hero::before {
+        top: 30%;
+        right: -220px;
+        width: 300px;
+        height: 300px;
+    }
+
+    .project-card,
+    .skill-card,
+    .experience-card {
+        border-radius: 11px;
+    }
+
+    .project-card.is-tilting,
+    .skill-card.is-tilting {
+        transform: none;
+    }
+
+    .contact-box::after {
+        width: 220px;
+        height: 220px;
+    }
+}
+
+/* 16. ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .reveal-item {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+
+.button.is-pressed {
+    transform: scale(.96);
+    box-shadow: none;
+}
