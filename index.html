@@ -12,7 +12,7 @@
 
     <title>Samsul Arifin | Portfolio</title>
 
-    <link rel="icon" href="assets/images/favicon_head.png" type="icon">
+    <link rel="icon" href="assets/images/favicon_head.png" type="image/png" />
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -103,20 +103,25 @@
                 </div>
 
                 <!-- Ilustrasi Foto Profil -->
+
                 <div class="hero-art" aria-label="Foto profil Samsul Arifin">
-                    <div class="art-card art-card-back"></div>
+                    <!-- Interactive 3D Scene -->
+                    <canvas id="hero-3d-canvas" class="hero-3d-canvas" aria-hidden="true"></canvas>
 
-                    <div class="profile-card">
-                        <img src="assets/Gua.png" alt="Foto Samsul Arifin" class="profile-photo" />
-                    </div>
+                    <!-- 3D Parallax Stage -->
+                    <div class="hero-3d-stage">
+                        <!-- Dekorasi belakang -->
+                        <div class="art-card art-card-back" aria-hidden="true"></div>
 
-                    <span class="shape shape-one"></span>
-                    <span class="shape shape-two"></span>
-                    <span class="shape shape-three">✳</span>
+                        <!-- Foto profil tetap dipertahankan -->
+                        <div class="profile-card">
+                            <img src="assets/Gua.png" alt="Foto Samsul Arifin" class="profile-photo" />
+                        </div>
 
-                    <div class="floating-note">
-                        <span>⌘</span>
-                        Creative problem solver
+                        <div class="floating-note">
+                            <span>⌘</span>
+                            Creative problem solver
+                        </div>
                     </div>
                 </div>
             </div>
@@ -593,6 +598,7 @@
 
     <!-- JavaScript -->
     <script src="js/script.js"></script>
+    <script type="module" src="js/hero-3d.js"></script>
 </body>
 
 </html>

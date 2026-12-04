@@ -1,0 +1,684 @@
+/* ==================================================
+   SA PORTFOLIO — INTERACTIVE 3D HERO
+   Three.js | Samsul Arifin
+   ================================================== */
+
+import * as THREE from
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+document.addEventListener("DOMContentLoaded", () => {
+    const heroSection = document.querySelector(".hero");
+    const container = document.querySelector(".hero-art");
+    const canvas = document.getElementById("hero-3d-canvas");
+
+    if (!container || !canvas) return;
+
+    /* ==============================================
+       01. CONFIGURATION & PREFERENCES
+       ============================================== */
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+    let reduceMotion = motionQuery.matches;
+    const desktopPointer = pointerQuery.matches;
+
+    /* ==============================================
+       02. PROCEDURAL TEXTURES (STUDIO ENV + BOKEH)
+       ============================================== */
+
+    const createStudioEnvTexture = () => {
+        const envCanvas = document.createElement("canvas");
+        envCanvas.width = 256;
+        envCanvas.height = 128;
+        const ctx = envCanvas.getContext("2d");
+
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, envCanvas.height);
+        skyGrad.addColorStop(0, "#eff6ff");
+        skyGrad.addColorStop(0.35, "#93c5fd");
+        skyGrad.addColorStop(0.6, "#ffffff");
+        skyGrad.addColorStop(1, "#dbeafe");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, envCanvas.width, envCanvas.height);
+
+        const keyLight = ctx.createRadialGradient(68, 34, 4, 68, 34, 60);
+        keyLight.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+        keyLight.addColorStop(0.45, "rgba(96, 165, 250, 0.55)");
+        keyLight.addColorStop(1, "rgba(96, 165, 250, 0)");
+        ctx.fillStyle = keyLight;
+        ctx.fillRect(0, 0, envCanvas.width, envCanvas.height);
+
+        const warmFill = ctx.createRadialGradient(198, 86, 4, 198, 86, 56);
+        warmFill.addColorStop(0, "rgba(255, 224, 130, 0.85)");
+        warmFill.addColorStop(0.5, "rgba(56, 189, 248, 0.35)");
+        warmFill.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = warmFill;
+        ctx.fillRect(0, 0, envCanvas.width, envCanvas.height);
+
+        const texture = new THREE.CanvasTexture(envCanvas);
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+    };
+
+    const createParticleSprite = () => {
+        const spriteCanvas = document.createElement("canvas");
+        spriteCanvas.width = 64;
+        spriteCanvas.height = 64;
+        const ctx = spriteCanvas.getContext("2d");
+
+        const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, "rgba(255, 255, 255, 1)");
+        grad.addColorStop(0.3, "rgba(255, 255, 255, 0.85)");
+        grad.addColorStop(0.65, "rgba(255, 255, 255, 0.25)");
+        grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 64, 64);
+
+        const texture = new THREE.CanvasTexture(spriteCanvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+    };
+
+    /* ==============================================
+       03. RENDERER, SCENE & CAMERA
+       ============================================== */
+
+    let renderer;
+    try {
+        renderer = new THREE.WebGLRenderer({
+            canvas,
+            alpha: true,
+            antialias: true,
+            powerPreference: "high-performance"
+        });
+    } catch {
+        return;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    camera.position.set(0, 0, 7.0);
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+    const envSourceTex = createStudioEnvTexture();
+    const envRenderTarget = pmremGenerator.fromEquirectangular(envSourceTex);
+    scene.environment = envRenderTarget.texture;
+    envSourceTex.dispose();
+    pmremGenerator.dispose();
+
+    const disposables = [];
+    const track = item => {
+        disposables.push(item);
+        return item;
+    };
+
+    /* ==============================================
+       04. LIGHTING
+       ============================================== */
+
+    const hemiLight = new THREE.HemisphereLight(0xeff6ff, 0x93c5fd, 1.35);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(4, 5, 6);
+    scene.add(keyLight);
+
+    const blueLight = new THREE.PointLight(0x2563eb, 18, 14, 1.5);
+    blueLight.position.set(3, 2.5, 4);
+    scene.add(blueLight);
+
+    const cyanLight = new THREE.PointLight(0x38bdf8, 14, 14, 1.5);
+    cyanLight.position.set(-3, -2, 3.5);
+    scene.add(cyanLight);
+
+    const goldLight = new THREE.PointLight(0xffd166, 8, 12, 1.5);
+    goldLight.position.set(2.5, -2.5, 2.5);
+    scene.add(goldLight);
+
+    /* ==============================================
+       05. MAIN 3D ORBITAL ARCHITECTURE
+       ============================================== */
+
+    const mainGroup = new THREE.Group();
+    scene.add(mainGroup);
+
+    // Ring 1 — Primary Cobalt Gyroscope
+    const ring1Geom = track(new THREE.TorusGeometry(1.64, 0.022, 16, 180));
+    const ring1Mat = track(
+        new THREE.MeshPhysicalMaterial({
+            color: 0x2563eb,
+            metalness: 0.45,
+            roughness: 0.18,
+            clearcoat: 1,
+            clearcoatRoughness: 0.1,
+            emissive: 0x1d4ed8,
+            emissiveIntensity: 0.25
+        })
+    );
+    const ring1Pivot = new THREE.Group();
+    ring1Pivot.rotation.set(1.12, 0.42, -0.25);
+    const ring1 = new THREE.Mesh(ring1Geom, ring1Mat);
+    ring1Pivot.add(ring1);
+    mainGroup.add(ring1Pivot);
+
+    // Ring 2 — Cyan Counter-Orbit
+    const ring2Geom = track(new THREE.TorusGeometry(1.88, 0.016, 16, 180));
+    const ring2Mat = track(
+        new THREE.MeshPhysicalMaterial({
+            color: 0x38bdf8,
+            metalness: 0.35,
+            roughness: 0.15,
+            clearcoat: 1,
+            transparent: true,
+            opacity: 0.85,
+            emissive: 0x0284c7,
+            emissiveIntensity: 0.35
+        })
+    );
+    const ring2Pivot = new THREE.Group();
+    ring2Pivot.rotation.set(0.55, -0.92, 0.35);
+    const ring2 = new THREE.Mesh(ring2Geom, ring2Mat);
+    ring2Pivot.add(ring2);
+    mainGroup.add(ring2Pivot);
+
+    // Ring 3 — Warm Gold Open Arc
+    const ring3Geom = track(
+        new THREE.TorusGeometry(1.48, 0.014, 14, 150, Math.PI * 1.35)
+    );
+    const ring3Mat = track(
+        new THREE.MeshPhysicalMaterial({
+            color: 0xffd166,
+            metalness: 0.55,
+            roughness: 0.2,
+            clearcoat: 0.9,
+            emissive: 0xf59e0b,
+            emissiveIntensity: 0.25
+        })
+    );
+    const ring3Pivot = new THREE.Group();
+    ring3Pivot.rotation.set(-0.75, 0.65, 0.8);
+    const ring3 = new THREE.Mesh(ring3Geom, ring3Mat);
+    ring3Pivot.add(ring3);
+    mainGroup.add(ring3Pivot);
+
+    // Glowing Orbital Beads riding along rings
+    const beadGeom = track(new THREE.SphereGeometry(0.052, 20, 20));
+    const blueBeadMat = track(
+        new THREE.MeshStandardMaterial({
+            color: 0x60a5fa,
+            emissive: 0x2563eb,
+            emissiveIntensity: 1.1,
+            roughness: 0.2,
+            metalness: 0.2
+        })
+    );
+    const cyanBeadMat = track(
+        new THREE.MeshStandardMaterial({
+            color: 0xbae6fd,
+            emissive: 0x06b6d4,
+            emissiveIntensity: 1.2,
+            roughness: 0.2,
+            metalness: 0.2
+        })
+    );
+    const goldBeadMat = track(
+        new THREE.MeshStandardMaterial({
+            color: 0xfef08a,
+            emissive: 0xf59e0b,
+            emissiveIntensity: 1.0,
+            roughness: 0.25,
+            metalness: 0.3
+        })
+    );
+
+    const bead1 = new THREE.Mesh(beadGeom, blueBeadMat);
+    bead1.position.set(1.64, 0, 0);
+    ring1.add(bead1);
+
+    const bead2 = new THREE.Mesh(beadGeom, cyanBeadMat);
+    bead2.position.set(-1.88, 0, 0);
+    ring2.add(bead2);
+
+    const bead3 = new THREE.Mesh(beadGeom, goldBeadMat);
+    bead3.position.set(1.48, 0, 0);
+    ring3.add(bead3);
+
+    /* ==============================================
+       06. VISIBLE 3D GEOMETRIC SATELLITES
+       ============================================== */
+
+    // Satellite 1 — Glossy TorusKnot Gem (top-left orbital zone)
+    const knotSatPivot = new THREE.Group();
+    const knotSatGeom = track(
+        new THREE.TorusKnotGeometry(0.17, 0.05, 128, 20, 2, 3)
+    );
+    const knotSatMat = track(
+        new THREE.MeshPhysicalMaterial({
+            color: 0x3b82f6,
+            metalness: 0.55,
+            roughness: 0.14,
+            clearcoat: 1,
+            clearcoatRoughness: 0.08,
+            emissive: 0x1e40af,
+            emissiveIntensity: 0.32
+        })
+    );
+    const knotSat = new THREE.Mesh(knotSatGeom, knotSatMat);
+    knotSat.position.set(-1.46, 1.24, 0.45);
+    knotSatPivot.add(knotSat);
+    mainGroup.add(knotSatPivot);
+
+    // Satellite 2 — Crystal Octahedron + Wireframe Edge (bottom-left zone)
+    const crystalPivot = new THREE.Group();
+    const crystalGeom = track(new THREE.OctahedronGeometry(0.19, 0));
+    const crystalMat = track(
+        new THREE.MeshPhysicalMaterial({
+            color: 0x38bdf8,
+            metalness: 0.25,
+            roughness: 0.1,
+            clearcoat: 1,
+            transparent: true,
+            opacity: 0.85,
+            emissive: 0x0284c7,
+            emissiveIntensity: 0.35
+        })
+    );
+    const crystalMesh = new THREE.Mesh(crystalGeom, crystalMat);
+    const crystalEdgesGeom = track(new THREE.EdgesGeometry(crystalGeom));
+    const crystalEdgesMat = track(
+        new THREE.LineBasicMaterial({
+            color: 0xe0f2fe,
+            transparent: true,
+            opacity: 0.9
+        })
+    );
+    crystalMesh.add(new THREE.LineSegments(crystalEdgesGeom, crystalEdgesMat));
+    crystalMesh.position.set(-1.42, -1.16, 0.52);
+    crystalPivot.add(crystalMesh);
+    mainGroup.add(crystalPivot);
+
+    // Satellite 3 — Dual-Layer Icosahedron Tech Node (top-right zone)
+    const techNodePivot = new THREE.Group();
+    const techOuterGeom = track(new THREE.IcosahedronGeometry(0.18, 1));
+    const techOuterMat = track(
+        new THREE.MeshStandardMaterial({
+            color: 0x6366f1,
+            metalness: 0.5,
+            roughness: 0.2,
+            wireframe: true,
+            emissive: 0x4338ca,
+            emissiveIntensity: 0.45
+        })
+    );
+    const techInnerGeom = track(new THREE.SphereGeometry(0.085, 20, 20));
+    const techInnerMat = track(
+        new THREE.MeshStandardMaterial({
+            color: 0xffd166,
+            emissive: 0xf59e0b,
+            emissiveIntensity: 0.75,
+            metalness: 0.3,
+            roughness: 0.2
+        })
+    );
+    const techNode = new THREE.Group();
+    techNode.add(
+        new THREE.Mesh(techOuterGeom, techOuterMat),
+        new THREE.Mesh(techInnerGeom, techInnerMat)
+    );
+    techNode.position.set(1.46, 1.18, 0.42);
+    techNodePivot.add(techNode);
+    mainGroup.add(techNodePivot);
+
+    /* ==============================================
+       07. LUMINOUS SOFT BOKEH PARTICLES
+       ============================================== */
+
+    const particleCount = 360;
+    const particlePositions = new Float32Array(particleCount * 3);
+    const particleColors = new Float32Array(particleCount * 3);
+
+    const palette = [
+        new THREE.Color(0x2563eb),
+        new THREE.Color(0x38bdf8),
+        new THREE.Color(0x818cf8),
+        new THREE.Color(0xffd166)
+    ];
+
+    for (let i = 0; i < particleCount; i++) {
+        const radius = 1.55 + Math.random() * 0.85;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+
+        particlePositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+        particlePositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+        particlePositions[i * 3 + 2] = radius * Math.cos(phi) * 0.7;
+
+        const color =
+            i % 9 === 0
+                ? palette[3]
+                : palette[i % 3];
+
+        particleColors[i * 3] = color.r;
+        particleColors[i * 3 + 1] = color.g;
+        particleColors[i * 3 + 2] = color.b;
+    }
+
+    const particleGeometry = track(new THREE.BufferGeometry());
+    particleGeometry.setAttribute(
+        "position",
+        new THREE.BufferAttribute(particlePositions, 3)
+    );
+    particleGeometry.setAttribute(
+        "color",
+        new THREE.BufferAttribute(particleColors, 3)
+    );
+
+    const particleSprite = track(createParticleSprite());
+    const particleMaterial = track(
+        new THREE.PointsMaterial({
+            size: 0.075,
+            map: particleSprite,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.85,
+            depthWrite: false,
+            alphaTest: 0.005,
+            sizeAttenuation: true
+        })
+    );
+
+    const particles = new THREE.Points(particleGeometry, particleMaterial);
+    mainGroup.add(particles);
+
+    /* ==============================================
+       08. POINTER PARALLAX (3D SCENE + CARD STAGE)
+       ============================================== */
+
+    let targetRotX = 0;
+    let targetRotY = 0;
+    let targetPosX = 0;
+    let targetPosY = 0;
+
+    let currentRotX = 0;
+    let currentRotY = 0;
+    let currentPosX = 0;
+    let currentPosY = 0;
+
+    const interactiveRoot = heroSection || container;
+
+    const resetPointerTargets = () => {
+        targetRotX = 0;
+        targetRotY = 0;
+        targetPosX = 0;
+        targetPosY = 0;
+    };
+
+    const handlePointerMove = event => {
+        if (!desktopPointer || reduceMotion) return;
+
+        const rect = container.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const nx = (event.clientX - (rect.left + rect.width / 2)) / (rect.width * 0.85);
+        const ny = (event.clientY - (rect.top + rect.height / 2)) / (rect.height * 0.85);
+
+        const clampedX = Math.max(-1, Math.min(1, nx));
+        const clampedY = Math.max(-1, Math.min(1, ny));
+
+        targetRotY = clampedX * 0.38;
+        targetRotX = clampedY * 0.28;
+        targetPosX = clampedX * 0.14;
+        targetPosY = -clampedY * 0.14;
+    };
+
+    if (desktopPointer) {
+        interactiveRoot.addEventListener("pointermove", handlePointerMove, {
+            passive: true
+        });
+        interactiveRoot.addEventListener("pointerleave", resetPointerTargets);
+    }
+
+    const syncCardStageParallax = (rx, ry, px, py) => {
+        if (reduceMotion) {
+            container.style.setProperty("--hero-rx", "0deg");
+            container.style.setProperty("--hero-ry", "0deg");
+            container.style.setProperty("--hero-px", "0px");
+            container.style.setProperty("--hero-py", "0px");
+            return;
+        }
+
+        container.style.setProperty("--hero-rx", `${(-rx * 13).toFixed(2)}deg`);
+        container.style.setProperty("--hero-ry", `${(ry * 16).toFixed(2)}deg`);
+        container.style.setProperty("--hero-px", `${(px * 45).toFixed(2)}px`);
+        container.style.setProperty("--hero-py", `${(-py * 45).toFixed(2)}px`);
+    };
+
+    /* ==============================================
+       09. RESPONSIVE RESIZE
+       ============================================== */
+
+    const resizeScene = () => {
+        const width = canvas.clientWidth || container.clientWidth;
+        const height = canvas.clientHeight || container.clientHeight;
+
+        if (!width || !height) return;
+
+        camera.aspect = width / height;
+
+        if (width < 420) {
+            camera.position.z = 8.3;
+        } else if (width < 680) {
+            camera.position.z = 7.6;
+        } else {
+            camera.position.z = 7.0;
+        }
+
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height, false);
+
+        if (reduceMotion || !isRunning) {
+            renderer.render(scene, camera);
+        }
+    };
+
+    const resizeObserver = new ResizeObserver(resizeScene);
+    resizeObserver.observe(canvas);
+    resizeObserver.observe(container);
+
+    /* ==============================================
+       10. FRAME-RATE INDEPENDENT ANIMATION LOOP
+       ============================================== */
+
+    const clock = new THREE.Clock();
+    let animationFrame = null;
+    let isVisible = true;
+    let isRunning = false;
+    let elapsed = 0;
+
+    const renderStatic = () => {
+        syncCardStageParallax(0, 0, 0, 0);
+        renderer.render(scene, camera);
+    };
+
+    const animate = () => {
+        if (!isRunning || !isVisible || document.hidden) {
+            isRunning = false;
+            return;
+        }
+
+        animationFrame = requestAnimationFrame(animate);
+
+        const delta = Math.min(clock.getDelta(), 0.05);
+        elapsed += delta;
+
+        if (!reduceMotion) {
+            const damp = 1 - Math.exp(-5.5 * delta);
+
+            currentRotX += (targetRotX - currentRotX) * damp;
+            currentRotY += (targetRotY - currentRotY) * damp;
+            currentPosX += (targetPosX - currentPosX) * damp;
+            currentPosY += (targetPosY - currentPosY) * damp;
+
+            const floatOffset = Math.sin(elapsed * 0.9) * 0.045;
+
+            mainGroup.rotation.x = currentRotX + Math.sin(elapsed * 0.45) * 0.03;
+            mainGroup.rotation.y = currentRotY + Math.cos(elapsed * 0.35) * 0.04;
+            mainGroup.position.x = currentPosX;
+            mainGroup.position.y = currentPosY + floatOffset;
+
+            // Rings orbital spin
+            ring1.rotation.z += delta * 0.32;
+            ring2.rotation.z -= delta * 0.24;
+            ring3.rotation.z += delta * 0.18;
+
+            // Subtle gyro precession
+            ring1Pivot.rotation.x = 1.12 + Math.sin(elapsed * 0.4) * 0.06;
+            ring2Pivot.rotation.y = -0.92 + Math.cos(elapsed * 0.35) * 0.06;
+
+            // Satellites self-spin + gentle floating bob
+            knotSat.rotation.x += delta * 0.55;
+            knotSat.rotation.y += delta * 0.72;
+            knotSat.position.y = 1.24 + Math.sin(elapsed * 1.15) * 0.08;
+
+            crystalMesh.rotation.y -= delta * 0.65;
+            crystalMesh.rotation.z += delta * 0.35;
+            crystalMesh.position.y = -1.16 + Math.cos(elapsed * 1.05) * 0.08;
+
+            techNode.rotation.x += delta * 0.45;
+            techNode.rotation.y -= delta * 0.6;
+            techNode.position.y = 1.18 + Math.sin(elapsed * 1.2 + 1.4) * 0.075;
+
+            // Slow constellation rotation
+            particles.rotation.y += delta * 0.065;
+            particles.rotation.x = Math.sin(elapsed * 0.22) * 0.06;
+
+            syncCardStageParallax(currentRotX, currentRotY, currentPosX, currentPosY);
+        }
+
+        renderer.render(scene, camera);
+    };
+
+    const startAnimation = () => {
+        if (isRunning || !isVisible || document.hidden) return;
+
+        if (reduceMotion) {
+            renderStatic();
+            return;
+        }
+
+        isRunning = true;
+        clock.getDelta();
+        animate();
+    };
+
+    const stopAnimation = () => {
+        isRunning = false;
+        if (animationFrame !== null) {
+            cancelAnimationFrame(animationFrame);
+            animationFrame = null;
+        }
+    };
+
+    /* ==============================================
+       11. VISIBILITY, CONTEXT LOSS & CLEANUP
+       ============================================== */
+
+    const visibilityObserver = new IntersectionObserver(
+        entries => {
+            entries.forEach(entry => {
+                isVisible = entry.isIntersecting;
+                if (isVisible) {
+                    startAnimation();
+                } else {
+                    stopAnimation();
+                }
+            });
+        },
+        { threshold: 0 }
+    );
+
+    visibilityObserver.observe(container);
+
+    const handleVisibilityChange = () => {
+        if (document.hidden) {
+            stopAnimation();
+        } else {
+            startAnimation();
+        }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    const handleMotionChange = event => {
+        reduceMotion = event.matches;
+        if (reduceMotion) {
+            stopAnimation();
+            renderStatic();
+        } else {
+            startAnimation();
+        }
+    };
+
+    if (typeof motionQuery.addEventListener === "function") {
+        motionQuery.addEventListener("change", handleMotionChange);
+    }
+
+    const handleContextLost = event => {
+        event.preventDefault();
+        stopAnimation();
+    };
+
+    const handleContextRestored = () => {
+        resizeScene();
+        startAnimation();
+    };
+
+    canvas.addEventListener("webglcontextlost", handleContextLost);
+    canvas.addEventListener("webglcontextrestored", handleContextRestored);
+
+    resizeScene();
+    renderStatic();
+    startAnimation();
+
+    window.addEventListener(
+        "pagehide",
+        () => {
+            stopAnimation();
+            visibilityObserver.disconnect();
+            resizeObserver.disconnect();
+            document.removeEventListener("visibilitychange", handleVisibilityChange);
+
+            if (desktopPointer) {
+                interactiveRoot.removeEventListener("pointermove", handlePointerMove);
+                interactiveRoot.removeEventListener("pointerleave", resetPointerTargets);
+            }
+
+            if (typeof motionQuery.removeEventListener === "function") {
+                motionQuery.removeEventListener("change", handleMotionChange);
+            }
+
+            canvas.removeEventListener("webglcontextlost", handleContextLost);
+            canvas.removeEventListener("webglcontextrestored", handleContextRestored);
+
+            disposables.forEach(item => {
+                if (item && typeof item.dispose === "function") {
+                    item.dispose();
+                }
+            });
+
+            envRenderTarget.dispose();
+            renderer.dispose();
+        },
+        { once: true }
+    );
+});

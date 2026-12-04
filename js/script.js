@@ -1,4 +1,3 @@
-
 /* =====================================================
    SA PORTFOLIO — FUTURE CREATIVE INTERACTIONS
    Samsul Arifin | Modern Developer Experience
@@ -24,17 +23,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* =================================================
        01. FOOTER YEAR
-    ================================================= */
+       ================================================= */
 
     const yearElement = document.getElementById("current-year");
-
     if (yearElement) {
         yearElement.textContent = new Date().getFullYear();
     }
 
     /* =================================================
        02. MOBILE NAVIGATION
-    ================================================= */
+       ================================================= */
 
     const closeMenu = () => {
         if (!menuToggle || !navMenu) return;
@@ -47,12 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (menuToggle && navMenu) {
         menuToggle.addEventListener("click", () => {
             const isOpen = navMenu.classList.toggle("is-open");
-
-            menuToggle.setAttribute(
-                "aria-expanded",
-                String(isOpen)
-            );
-
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
             menuToggle.setAttribute(
                 "aria-label",
                 isOpen ? "Tutup menu" : "Buka menu"
@@ -79,38 +72,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* =================================================
        03. SCROLL PROGRESS
-    ================================================= */
+       ================================================= */
 
     let scrollScheduled = false;
 
     const updateScrollProgress = () => {
-        const maxScroll =
-            root.scrollHeight - window.innerHeight;
-
+        const maxScroll = root.scrollHeight - window.innerHeight;
         const progress = maxScroll > 0
             ? (window.scrollY / maxScroll) * 100
             : 0;
 
         root.style.setProperty(
             "--scroll-progress",
-            `${Math.min(progress, 100)}%`
+            `${Math.min(Math.max(progress, 0), 100)}%`
         );
 
         scrollScheduled = false;
     };
 
-    window.addEventListener("scroll", () => {
-        if (!scrollScheduled) {
-            requestAnimationFrame(updateScrollProgress);
-            scrollScheduled = true;
-        }
-    }, { passive: true });
+    window.addEventListener(
+        "scroll",
+        () => {
+            if (!scrollScheduled) {
+                requestAnimationFrame(updateScrollProgress);
+                scrollScheduled = true;
+            }
+        },
+        { passive: true }
+    );
 
     updateScrollProgress();
 
     /* =================================================
-       04. FUTURE SCROLL REVEAL
-    ================================================= */
+       04. SCROLL REVEAL
+       ================================================= */
 
     const revealElements = document.querySelectorAll(`
         .about-grid,
@@ -125,15 +120,9 @@ document.addEventListener("DOMContentLoaded", () => {
         element.classList.add("reveal-item");
     });
 
-    // Animasi kartu secara berurutan
-    document.querySelectorAll(
-        ".skills-grid, .projects-grid"
-    ).forEach(grid => {
+    document.querySelectorAll(".skills-grid, .projects-grid").forEach(grid => {
         [...grid.children].forEach((card, index) => {
-            card.style.setProperty(
-                "--reveal-delay",
-                `${index * 100}ms`
-            );
+            card.style.setProperty("--reveal-delay", `${index * 90}ms`);
         });
     });
 
@@ -149,7 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
             },
             {
                 threshold: 0.12,
-                rootMargin: "0px 0px -45px 0px"
+                rootMargin: "0px 0px -40px 0px"
             }
         );
 
@@ -164,35 +153,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* =================================================
        05. GLOBAL MOUSE SPOTLIGHT
-    ================================================= */
+       ================================================= */
 
     if (desktopPointer && !reduceMotion) {
         let spotlightFrame = false;
 
-        document.addEventListener("pointermove", event => {
-            if (spotlightFrame) return;
+        document.addEventListener(
+            "pointermove",
+            event => {
+                if (spotlightFrame) return;
 
-            spotlightFrame = true;
+                spotlightFrame = true;
+                const { clientX, clientY } = event;
 
-            requestAnimationFrame(() => {
-                root.style.setProperty(
-                    "--mouse-x",
-                    `${event.clientX}px`
-                );
-
-                root.style.setProperty(
-                    "--mouse-y",
-                    `${event.clientY}px`
-                );
-
-                spotlightFrame = false;
-            });
-        }, { passive: true });
+                requestAnimationFrame(() => {
+                    root.style.setProperty("--mouse-x", `${clientX}px`);
+                    root.style.setProperty("--mouse-y", `${clientY}px`);
+                    spotlightFrame = false;
+                });
+            },
+            { passive: true }
+        );
     }
 
     /* =================================================
-       06. CUSTOM CURSOR
-    ================================================= */
+       06. CUSTOM CURSOR (NO (0,0) STUCK BUG)
+       ================================================= */
 
     if (desktopPointer && !reduceMotion) {
         const cursor = document.createElement("div");
@@ -206,42 +192,81 @@ document.addEventListener("DOMContentLoaded", () => {
 
         body.append(cursor, cursorDot);
 
-        let cursorX = 0;
-        let cursorY = 0;
-
-        let targetX = 0;
-        let targetY = 0;
-
-        document.addEventListener("pointermove", event => {
-            targetX = event.clientX;
-            targetY = event.clientY;
-
-            cursorDot.style.transform =
-                `translate3d(${targetX}px, ${targetY}px, 0)`;
-        }, { passive: true });
+        let cursorX = -100;
+        let cursorY = -100;
+        let targetX = -100;
+        let targetY = -100;
+        let cursorFrame = null;
+        let cursorInitialized = false;
 
         const animateCursor = () => {
-            cursorX += (targetX - cursorX) * 0.18;
-            cursorY += (targetY - cursorY) * 0.18;
+            const dx = targetX - cursorX;
+            const dy = targetY - cursorY;
 
-            cursor.style.transform =
-                `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+            cursorX += dx * 0.2;
+            cursorY += dy * 0.2;
 
-            requestAnimationFrame(animateCursor);
+            cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+
+            if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1) {
+                cursorFrame = requestAnimationFrame(animateCursor);
+            } else {
+                cursorX = targetX;
+                cursorY = targetY;
+                cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+                cursorFrame = null;
+            }
         };
 
-        animateCursor();
+        document.addEventListener(
+            "pointermove",
+            event => {
+                targetX = event.clientX;
+                targetY = event.clientY;
 
-        document.querySelectorAll(
-            "a, button, .skill-card, .project-card"
-        ).forEach(element => {
-            element.addEventListener("pointerenter", () => {
+                if (!cursorInitialized) {
+                    cursorX = targetX;
+                    cursorY = targetY;
+                    cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+                    cursorInitialized = true;
+                }
+
+                cursorDot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+                cursor.classList.add("is-active");
+                cursorDot.classList.add("is-active");
+
+                if (cursorFrame === null) {
+                    cursorFrame = requestAnimationFrame(animateCursor);
+                }
+            },
+            { passive: true }
+        );
+
+        const hideCursor = () => {
+            cursor.classList.remove("is-active", "cursor-hover", "cursor-click");
+            cursorDot.classList.remove("is-active");
+        };
+
+        document.documentElement.addEventListener("mouseleave", hideCursor);
+        window.addEventListener("blur", hideCursor);
+
+        const interactiveSelector =
+            "a, button, .skill-card, .project-card, .experience-card";
+
+        document.addEventListener("pointerover", event => {
+            if (event.target.closest(interactiveSelector)) {
                 cursor.classList.add("cursor-hover");
-            });
+            }
+        });
 
-            element.addEventListener("pointerleave", () => {
+        document.addEventListener("pointerout", event => {
+            const current = event.target.closest(interactiveSelector);
+            const next = event.relatedTarget
+                ? event.relatedTarget.closest(interactiveSelector)
+                : null;
+            if (current && current !== next) {
                 cursor.classList.remove("cursor-hover");
-            });
+            }
         });
 
         document.addEventListener("pointerdown", () => {
@@ -254,81 +279,101 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =================================================
-       07. ADVANCED 3D TILT
-    ================================================= */
+       07. SMOOTH 3D CARD TILT
+       ================================================= */
 
     if (desktopPointer && !reduceMotion) {
-        const cards = document.querySelectorAll(
-            ".project-card, .skill-card"
-        );
+        const cards = document.querySelectorAll(".project-card, .skill-card");
 
         cards.forEach(card => {
-            card.addEventListener("pointermove", event => {
-                const rect = card.getBoundingClientRect();
+            let rafId = null;
+            let latestEvent = null;
 
-                const x = event.clientX - rect.left;
-                const y = event.clientY - rect.top;
+            const applyTilt = () => {
+                rafId = null;
+                if (!latestEvent) return;
+
+                const rect = card.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+
+                const x = latestEvent.clientX - rect.left;
+                const y = latestEvent.clientY - rect.top;
 
                 const centerX = rect.width / 2;
                 const centerY = rect.height / 2;
 
-                if (!centerX || !centerY) return;
-
                 const rotateX = Math.max(
-                    -5,
-                    Math.min(5, ((centerY - y) / centerY) * 5)
+                    -6,
+                    Math.min(6, ((centerY - y) / centerY) * 6)
                 );
-
                 const rotateY = Math.max(
-                    -5,
-                    Math.min(5, ((x - centerX) / centerX) * 5)
+                    -6,
+                    Math.min(6, ((x - centerX) / centerX) * 6)
                 );
 
-                card.style.setProperty("--tilt-x", `${rotateX}deg`);
-                card.style.setProperty("--tilt-y", `${rotateY}deg`);
-
-                card.style.setProperty("--pointer-x", `${x}px`);
-                card.style.setProperty("--pointer-y", `${y}px`);
-
+                card.style.setProperty("--tilt-x", `${rotateX.toFixed(2)}deg`);
+                card.style.setProperty("--tilt-y", `${rotateY.toFixed(2)}deg`);
+                card.style.setProperty("--pointer-x", `${x.toFixed(1)}px`);
+                card.style.setProperty("--pointer-y", `${y.toFixed(1)}px`);
                 card.classList.add("is-tilting");
-            });
+            };
 
-            card.addEventListener("pointerleave", () => {
+            card.addEventListener(
+                "pointermove",
+                event => {
+                    latestEvent = event;
+                    if (rafId === null) {
+                        rafId = requestAnimationFrame(applyTilt);
+                    }
+                },
+                { passive: true }
+            );
+
+            const resetTilt = () => {
+                if (rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+                latestEvent = null;
                 card.classList.remove("is-tilting");
-
                 card.style.setProperty("--tilt-x", "0deg");
                 card.style.setProperty("--tilt-y", "0deg");
-            });
+            };
+
+            card.addEventListener("pointerleave", resetTilt);
+            card.addEventListener("pointercancel", resetTilt);
         });
     }
 
     /* =================================================
-       08. MAGNETIC BUTTON
-    ================================================= */
+       08. MAGNETIC BUTTON (CSS VAR BASED — NO SNAP)
+       ================================================= */
 
     if (desktopPointer && !reduceMotion) {
-        document.querySelectorAll(
-            ".button, .nav-contact"
-        ).forEach(button => {
-            button.addEventListener("pointermove", event => {
-                const rect = button.getBoundingClientRect();
+        document.querySelectorAll(".button, .nav-contact").forEach(button => {
+            button.addEventListener(
+                "pointermove",
+                event => {
+                    const rect = button.getBoundingClientRect();
+                    const x = (event.clientX - rect.left - rect.width / 2) * 0.14;
+                    const y = (event.clientY - rect.top - rect.height / 2) * 0.14;
 
-                const x = event.clientX - rect.left - rect.width / 2;
-                const y = event.clientY - rect.top - rect.height / 2;
-
-                button.style.transform =
-                    `translate(${x * 0.12}px, ${y * 0.12}px)`;
-            });
+                    button.style.setProperty("--mag-x", `${x.toFixed(1)}px`);
+                    button.style.setProperty("--mag-y", `${y.toFixed(1)}px`);
+                },
+                { passive: true }
+            );
 
             button.addEventListener("pointerleave", () => {
-                button.style.transform = "";
+                button.style.setProperty("--mag-x", "0px");
+                button.style.setProperty("--mag-y", "0px");
             });
         });
     }
 
     /* =================================================
        09. INTERACTIVE BUTTON FEEDBACK
-    ================================================= */
+       ================================================= */
 
     document.querySelectorAll(".button").forEach(button => {
         button.addEventListener("pointerdown", () => {
@@ -344,15 +389,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* =================================================
        10. ACTIVE NAVIGATION
-    ================================================= */
+       ================================================= */
 
-    const sections = document.querySelectorAll(
-        "main section[id]"
-    );
-
-    const navigationLinks = document.querySelectorAll(
-        '.nav-links a[href^="#"]'
-    );
+    const sections = document.querySelectorAll("main section[id]");
+    const navigationLinks = document.querySelectorAll('.nav-links a[href^="#"]');
 
     if ("IntersectionObserver" in window) {
         const activeObserver = new IntersectionObserver(
@@ -365,7 +405,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     navigationLinks.forEach(link => {
                         const isActive =
                             link.getAttribute("href") === `#${activeId}`;
-
                         link.classList.toggle("active", isActive);
                     });
                 });
@@ -383,80 +422,74 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* =================================================
        11. HEADER SCROLL EFFECT
-    ================================================= */
+       ================================================= */
 
     const updateHeader = () => {
         if (!header) return;
-
-        header.classList.toggle(
-            "header-scrolled",
-            window.scrollY > 20
-        );
+        header.classList.toggle("header-scrolled", window.scrollY > 20);
     };
 
-    window.addEventListener("scroll", updateHeader, {
-        passive: true
-    });
-
+    window.addEventListener("scroll", updateHeader, { passive: true });
     updateHeader();
 
     /* =================================================
        12. COMMAND PALETTE — CTRL + K
-    ================================================= */
+       ================================================= */
 
     const commands = [
         {
             name: "Beranda",
             detail: "Kembali ke halaman utama",
-            action: () => location.hash = "home"
+            action: () => (location.hash = "home")
         },
         {
             name: "Tentang Saya",
             detail: "Mengenal Samsul Arifin",
-            action: () => location.hash = "about"
+            action: () => (location.hash = "about")
         },
         {
             name: "Keahlian",
             detail: "Lihat teknologi yang dipelajari",
-            action: () => location.hash = "skills"
+            action: () => (location.hash = "skills")
         },
         {
             name: "Pengalaman",
             detail: "Lihat pengalaman profesional",
-            action: () => location.hash = "experience"
+            action: () => (location.hash = "experience")
         },
         {
             name: "Proyek",
             detail: "Jelajahi project portfolio",
-            action: () => location.hash = "projects"
+            action: () => (location.hash = "projects")
         },
         {
             name: "Kontak",
             detail: "Hubungi saya",
-            action: () => location.hash = "contact"
+            action: () => (location.hash = "contact")
         },
         {
             name: "GitHub",
             detail: "Kunjungi repository GitHub",
-            action: () => window.open(
-                "https://github.com/samsularifin01",
-                "_blank",
-                "noopener,noreferrer"
-            )
+            action: () =>
+                window.open(
+                    "https://github.com/samsularifin01",
+                    "_blank",
+                    "noopener,noreferrer"
+                )
         },
         {
             name: "LinkedIn",
             detail: "Kunjungi profil LinkedIn",
-            action: () => window.open(
-                "https://www.linkedin.com/in/samsul-arifin-09733b421/",
-                "_blank",
-                "noopener,noreferrer"
-            )
+            action: () =>
+                window.open(
+                    "https://www.linkedin.com/in/samsul-arifin-09733b421/",
+                    "_blank",
+                    "noopener,noreferrer"
+                )
         }
     ];
 
     const palette = document.createElement("div");
-
     palette.className = "command-overlay";
     palette.setAttribute("aria-hidden", "true");
 
@@ -482,7 +515,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             <div class="command-footer">
                 <span>SA. PORTFOLIO</span>
-                <span>POWERED BY CURIOSITY</span>
+                <span>TEKAN ENTER UNTUK MEMBUKA</span>
             </div>
         </div>
     `;
@@ -491,24 +524,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const commandInput = palette.querySelector(".command-input");
     const commandResults = palette.querySelector(".command-results");
+    let currentFiltered = commands;
+    let lastFocused = null;
 
     const renderCommands = (query = "") => {
-        const filtered = commands.filter(command =>
-            command.name.toLowerCase().includes(query.toLowerCase()) ||
-            command.detail.toLowerCase().includes(query.toLowerCase())
+        const q = query.trim().toLowerCase();
+        currentFiltered = commands.filter(
+            command =>
+                command.name.toLowerCase().includes(q) ||
+                command.detail.toLowerCase().includes(q)
         );
 
         commandResults.innerHTML = "";
 
-        if (!filtered.length) {
+        if (!currentFiltered.length) {
             commandResults.innerHTML =
                 `<p class="command-empty">Tidak ada perintah ditemukan.</p>`;
             return;
         }
 
-        filtered.forEach(command => {
+        currentFiltered.forEach(command => {
             const button = document.createElement("button");
-
             button.className = "command-item";
             button.type = "button";
 
@@ -532,6 +568,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const openPalette = () => {
+        lastFocused = document.activeElement;
         palette.classList.add("is-active");
         palette.setAttribute("aria-hidden", "false");
 
@@ -544,10 +581,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const closePalette = () => {
         palette.classList.remove("is-active");
         palette.setAttribute("aria-hidden", "true");
+        if (lastFocused && typeof lastFocused.focus === "function") {
+            lastFocused.focus();
+            lastFocused = null;
+        }
     };
 
     commandInput.addEventListener("input", () => {
         renderCommands(commandInput.value);
+    });
+
+    commandInput.addEventListener("keydown", event => {
+        if (event.key === "Enter" && currentFiltered.length) {
+            event.preventDefault();
+            const first = currentFiltered[0];
+            closePalette();
+            first.action();
+        }
     });
 
     palette.addEventListener("click", event => {
@@ -579,14 +629,4 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     renderCommands();
-
-    console.log(
-        "%c SA. PORTFOLIO ",
-        "background:#2563eb;color:#fff;padding:8px 14px;font-weight:bold;border-radius:5px;"
-    );
-
-    console.log(
-        "%c Crafted with curiosity and code.",
-        "color:#64748b;font-size:12px;"
-    );
 });
