@@ -92,6 +92,10 @@
             visibility 0.25s ease;
     }
 
+    .nav-indicator {
+        display: none;
+    }
+
     .nav-links.is-open {
         opacity: 1;
         visibility: visible;
@@ -178,6 +182,14 @@
         gap: 32px;
     }
 
+    .about-3d-ornament {
+        margin-top: 22px;
+    }
+
+    .about-copy {
+        padding-left: 20px;
+    }
+
     .about-highlights {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -230,8 +242,13 @@
     }
 
     .project-card.is-tilting,
-    .skill-card.is-tilting {
+    .skill-card.is-tilting,
+    .about-stat.is-tilting {
         transform: none;
+    }
+
+    .project-modal-media {
+        height: clamp(195px, 46vw, 250px);
     }
 
     .experience-card {
@@ -333,6 +350,32 @@
     .experience-card {
         padding: 22px 18px;
         border-radius: 12px;
+    }
+
+    .experience-timeline {
+        padding-left: 26px;
+    }
+
+    .timeline-rail {
+        left: 5px;
+    }
+
+    .timeline-node {
+        width: 13px;
+        height: 13px;
+    }
+
+    .about-copy {
+        padding-left: 18px;
+    }
+
+    .tech-marquee {
+        margin-top: 26px;
+    }
+
+    .marquee-pill {
+        padding: 8px 12px;
+        font-size: 0.76rem;
     }
 
     .experience-header {
@@ -443,6 +486,18 @@
         font-size: 0.8rem;
         text-align: center;
     }
+
+    .project-modal-overlay {
+        padding: 16px;
+    }
+
+    .project-modal-body {
+        padding: 22px 20px 24px;
+    }
+
+    .project-modal-body h3 {
+        font-size: 1.32rem;
+    }
 }
 
 /* 5. Small Mobile (<= 440px) */
@@ -505,6 +560,15 @@
         text-align: center;
         padding: 9px 12px;
     }
+
+    .about-3d-ornament {
+        padding: 11px 14px;
+        gap: 14px;
+    }
+
+    .project-modal-actions .button {
+        width: 100%;
+    }
 }
 
 /* 6. Extra-Small Screens (<= 360px) */
@@ -558,6 +622,7 @@
     .project-card:hover:not(.is-tilting),
     .experience-card:hover,
     .about-stat:hover,
+    .about-stat:hover:not(.is-tilting),
     .button:hover,
     .contact-item:hover {
         transform: none;

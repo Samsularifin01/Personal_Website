@@ -22,6 +22,20 @@ document.addEventListener("DOMContentLoaded", () => {
     ).matches;
 
     /* =================================================
+       00. PAGE INTRO CURTAIN
+       ================================================= */
+
+    const pageIntro = document.getElementById("page-intro");
+    if (pageIntro) {
+        const dismissIntro = () => pageIntro.classList.add("is-done");
+        if (reduceMotion) {
+            dismissIntro();
+        } else {
+            setTimeout(dismissIntro, 440);
+        }
+    }
+
+    /* =================================================
        01. FOOTER YEAR
        ================================================= */
 
@@ -71,10 +85,41 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =================================================
-       03. SCROLL PROGRESS
+       03. SCROLL PROGRESS, ABOUT HIGHLIGHT & TIMELINE
        ================================================= */
 
+    const aboutCopy = document.querySelector(".about-copy");
+    const aboutLineFill = document.getElementById("about-line-fill");
+    const experienceTimeline = document.getElementById("experience-timeline");
+    const timelineFill = document.getElementById("timeline-fill");
+
+    const highlightWords = [];
+    if (!reduceMotion) {
+        document.querySelectorAll(".scroll-highlight-text").forEach(paragraph => {
+            const words = paragraph.textContent.trim().split(/\s+/);
+            paragraph.textContent = "";
+            words.forEach((word, index) => {
+                const span = document.createElement("span");
+                span.className = "hl-word";
+                span.textContent = index < words.length - 1 ? `${word} ` : word;
+                paragraph.appendChild(span);
+                highlightWords.push(span);
+            });
+        });
+    }
+
     let scrollScheduled = false;
+
+    const getSectionProgress = element => {
+        if (!element) return 0;
+        const rect = element.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const start = vh * 0.85;
+        const end = vh * 0.25;
+        const total = start - end + rect.height * 0.5;
+        const passed = start - rect.top;
+        return Math.min(Math.max(passed / Math.max(total, 1), 0), 1);
+    };
 
     const updateScrollProgress = () => {
         const maxScroll = root.scrollHeight - window.innerHeight;
@@ -86,6 +131,29 @@ document.addEventListener("DOMContentLoaded", () => {
             "--scroll-progress",
             `${Math.min(Math.max(progress, 0), 100)}%`
         );
+
+        if (aboutCopy && aboutLineFill) {
+            const aboutProgress = getSectionProgress(aboutCopy);
+            aboutLineFill.style.setProperty(
+                "--about-progress",
+                `${(aboutProgress * 100).toFixed(1)}%`
+            );
+
+            if (highlightWords.length) {
+                const litCount = Math.round(aboutProgress * highlightWords.length);
+                highlightWords.forEach((wordEl, idx) => {
+                    wordEl.classList.toggle("is-lit", idx < litCount);
+                });
+            }
+        }
+
+        if (experienceTimeline && timelineFill) {
+            const expProgress = getSectionProgress(experienceTimeline);
+            timelineFill.style.setProperty(
+                "--timeline-progress",
+                `${(expProgress * 100).toFixed(1)}%`
+            );
+        }
 
         scrollScheduled = false;
     };
@@ -289,7 +357,9 @@ document.addEventListener("DOMContentLoaded", () => {
        ================================================= */
 
     if (desktopPointer && !reduceMotion) {
-        const cards = document.querySelectorAll(".project-card, .skill-card");
+        const cards = document.querySelectorAll(
+            ".project-card, .skill-card, .about-stat"
+        );
 
         cards.forEach(card => {
             let rafId = null;
@@ -308,17 +378,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 const centerX = rect.width / 2;
                 const centerY = rect.height / 2;
 
-                const rotateX = Math.max(
-                    -6,
-                    Math.min(6, ((centerY - y) / centerY) * 6)
-                );
-                const rotateY = Math.max(
-                    -6,
-                    Math.min(6, ((x - centerX) / centerX) * 6)
-                );
+                const normX = Math.max(-1, Math.min(1, (x - centerX) / centerX));
+                const normY = Math.max(-1, Math.min(1, (y - centerY) / centerY));
+
+                const maxTilt = card.classList.contains("about-stat") ? 7 : 6;
+                const rotateX = -normY * maxTilt;
+                const rotateY = normX * maxTilt;
 
                 card.style.setProperty("--tilt-x", `${rotateX.toFixed(2)}deg`);
                 card.style.setProperty("--tilt-y", `${rotateY.toFixed(2)}deg`);
+                card.style.setProperty("--tilt-px", normX.toFixed(3));
+                card.style.setProperty("--tilt-py", normY.toFixed(3));
                 card.style.setProperty("--pointer-x", `${x.toFixed(1)}px`);
                 card.style.setProperty("--pointer-y", `${y.toFixed(1)}px`);
                 card.classList.add("is-tilting");
@@ -344,6 +414,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 card.classList.remove("is-tilting");
                 card.style.setProperty("--tilt-x", "0deg");
                 card.style.setProperty("--tilt-y", "0deg");
+                card.style.setProperty("--tilt-px", "0");
+                card.style.setProperty("--tilt-py", "0");
             };
 
             card.addEventListener("pointerleave", resetTilt);
@@ -399,6 +471,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const sections = document.querySelectorAll("main section[id]");
     const navigationLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+    const navIndicator = document.getElementById("nav-indicator");
+
+    const syncNavIndicator = () => {
+        if (!navIndicator || !navMenu || window.innerWidth <= 900) {
+            navIndicator?.classList.remove("is-visible");
+            return;
+        }
+        const activeLink = navMenu.querySelector("a.active:not(.nav-contact)");
+        if (!activeLink) {
+            navIndicator.classList.remove("is-visible");
+            return;
+        }
+        navIndicator.style.setProperty("--nav-x", `${activeLink.offsetLeft}px`);
+        navIndicator.style.setProperty("--nav-w", `${activeLink.offsetWidth}px`);
+        navIndicator.classList.add("is-visible");
+    };
 
     if ("IntersectionObserver" in window) {
         const activeObserver = new IntersectionObserver(
@@ -413,6 +501,8 @@ document.addEventListener("DOMContentLoaded", () => {
                             link.getAttribute("href") === `#${activeId}`;
                         link.classList.toggle("active", isActive);
                     });
+
+                    syncNavIndicator();
                 });
             },
             {
@@ -425,6 +515,9 @@ document.addEventListener("DOMContentLoaded", () => {
             activeObserver.observe(section);
         });
     }
+
+    window.addEventListener("resize", syncNavIndicator, { passive: true });
+    setTimeout(syncNavIndicator, 100);
 
     /* =================================================
        11. HEADER SCROLL EFFECT
@@ -462,13 +555,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =================================================
-       13. PROJECT CATEGORY FILTER
+       13. PROJECT CATEGORY FILTER & SLIDING INDICATOR
        ================================================= */
 
     const filterButtons = document.querySelectorAll(".filter-btn");
+    const filterIndicator = document.getElementById("filter-indicator");
     const projectCards = document.querySelectorAll(".project-card[data-category]");
 
+    const syncFilterIndicator = activeButton => {
+        if (!filterIndicator || !activeButton) return;
+        filterIndicator.style.setProperty(
+            "--filter-x",
+            `${activeButton.offsetLeft}px`
+        );
+        filterIndicator.style.setProperty(
+            "--filter-w",
+            `${activeButton.offsetWidth}px`
+        );
+    };
+
     if (filterButtons.length && projectCards.length) {
+        const initialActive =
+            document.querySelector(".filter-btn.is-active") || filterButtons[0];
+        syncFilterIndicator(initialActive);
+        window.addEventListener(
+            "resize",
+            () => {
+                const current = document.querySelector(".filter-btn.is-active");
+                syncFilterIndicator(current);
+            },
+            { passive: true }
+        );
+
         filterButtons.forEach(button => {
             button.addEventListener("click", () => {
                 const filter = button.dataset.filter;
@@ -478,6 +596,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     btn.classList.toggle("is-active", active);
                     btn.setAttribute("aria-selected", String(active));
                 });
+
+                syncFilterIndicator(button);
 
                 let visibleIndex = 0;
                 projectCards.forEach(card => {
@@ -498,6 +618,74 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 });
             });
+        });
+    }
+
+    /* =================================================
+       13B. PROJECT QUICK-VIEW MODAL
+       ================================================= */
+
+    const projectModal = document.getElementById("project-modal");
+    const modalCloseBtn = document.getElementById("modal-close-btn");
+    const modalBadge = document.getElementById("modal-project-badge");
+    const modalImage = document.getElementById("modal-project-image");
+    const modalCategory = document.getElementById("modal-project-category");
+    const modalTitle = document.getElementById("modal-project-title");
+    const modalDesc = document.getElementById("modal-project-desc");
+    const modalLink = document.getElementById("modal-project-link");
+    let lastModalTrigger = null;
+
+    const closeProjectModal = () => {
+        if (!projectModal) return;
+        projectModal.classList.remove("is-active");
+        projectModal.setAttribute("aria-hidden", "true");
+        if (lastModalTrigger && typeof lastModalTrigger.focus === "function") {
+            lastModalTrigger.focus();
+            lastModalTrigger = null;
+        }
+    };
+
+    const openProjectModal = card => {
+        if (!projectModal) return;
+        const label = card.querySelector(".project-label")?.textContent?.trim() || "";
+        const img = card.querySelector(".project-image");
+        const category = card.querySelector(".project-category")?.textContent?.trim() || "";
+        const title = card.querySelector(".project-info h3")?.textContent?.trim() || "";
+        const desc = card.querySelector(".project-info > p:not(.project-category)")?.textContent?.trim() || "";
+        const link = card.querySelector(".text-link")?.getAttribute("href") || "#";
+
+        if (modalBadge) modalBadge.textContent = label;
+        if (modalImage && img) {
+            modalImage.src = img.getAttribute("src") || "";
+            modalImage.alt = img.getAttribute("alt") || title;
+        }
+        if (modalCategory) modalCategory.textContent = category;
+        if (modalTitle) modalTitle.textContent = title;
+        if (modalDesc) modalDesc.textContent = desc;
+        if (modalLink) modalLink.setAttribute("href", link);
+
+        lastModalTrigger = document.activeElement;
+        projectModal.classList.add("is-active");
+        projectModal.setAttribute("aria-hidden", "false");
+        setTimeout(() => modalCloseBtn?.focus(), 60);
+    };
+
+    if (projectModal && projectCards.length) {
+        projectCards.forEach(card => {
+            card.addEventListener("click", event => {
+                if (event.target.closest("a")) return;
+                openProjectModal(card);
+            });
+        });
+
+        modalCloseBtn?.addEventListener("click", closeProjectModal);
+        projectModal.addEventListener("click", event => {
+            if (event.target === projectModal) closeProjectModal();
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && projectModal.classList.contains("is-active")) {
+                closeProjectModal();
+            }
         });
     }
 

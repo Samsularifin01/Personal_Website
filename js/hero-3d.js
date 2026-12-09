@@ -399,6 +399,126 @@ document.addEventListener("DOMContentLoaded", () => {
     const particles = new THREE.Points(particleGeometry, particleMaterial);
     mainGroup.add(particles);
 
+    // Dynamic-looking Constellation Lines connecting hub particles
+    const hubCount = 60;
+    const linePositions = [];
+    for (let i = 0; i < hubCount; i++) {
+        const ax = particlePositions[i * 3];
+        const ay = particlePositions[i * 3 + 1];
+        const az = particlePositions[i * 3 + 2];
+        for (let j = i + 1; j < hubCount; j++) {
+            const bx = particlePositions[j * 3];
+            const by = particlePositions[j * 3 + 1];
+            const bz = particlePositions[j * 3 + 2];
+            const distSq = (ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2;
+            if (distSq < 0.92) {
+                linePositions.push(ax, ay, az, bx, by, bz);
+            }
+        }
+    }
+
+    const constellationGeom = track(new THREE.BufferGeometry());
+    constellationGeom.setAttribute(
+        "position",
+        new THREE.Float32BufferAttribute(linePositions, 3)
+    );
+    const constellationMat = track(
+        new THREE.LineBasicMaterial({
+            color: 0x60a5fa,
+            transparent: true,
+            opacity: 0.22,
+            depthWrite: false
+        })
+    );
+    const constellationLines = new THREE.LineSegments(
+        constellationGeom,
+        constellationMat
+    );
+    particles.add(constellationLines);
+
+    /* ==============================================
+       07B. SATELLITE RAYCASTING (HOVER & CLICK BURST)
+       ============================================== */
+
+    const tooltip = document.getElementById("hero-3d-tooltip");
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2(-10, -10);
+
+    knotSat.userData = {
+        label: "Torus Core · UI & Motion",
+        spinBurst: 0,
+        scaleBoost: 0
+    };
+    crystalMesh.userData = {
+        label: "Crystal Node · API & Data",
+        spinBurst: 0,
+        scaleBoost: 0
+    };
+    techNode.userData = {
+        label: "Tech Mesh · Problem Solving",
+        spinBurst: 0,
+        scaleBoost: 0
+    };
+
+    const satellites = [knotSat, crystalMesh, techNode];
+    let hoveredSatellite = null;
+
+    const findSatelliteRoot = object => {
+        let current = object;
+        while (current) {
+            if (satellites.includes(current)) return current;
+            current = current.parent;
+        }
+        return null;
+    };
+
+    const updateSatelliteHover = clientX => {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height || reduceMotion) return;
+
+        // Ignore hover if pointer is outside canvas
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(satellites, true);
+        const hitRoot = hits.length ? findSatelliteRoot(hits[0].object) : null;
+
+        if (hitRoot !== hoveredSatellite) {
+            hoveredSatellite = hitRoot;
+            if (tooltip) {
+                if (hoveredSatellite) {
+                    tooltip.textContent = hoveredSatellite.userData.label;
+                    tooltip.classList.add("is-visible");
+                } else {
+                    tooltip.classList.remove("is-visible");
+                }
+            }
+        }
+    };
+
+    const handleCanvasClick = event => {
+        if (reduceMotion) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        pointerNDC.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(satellites, true);
+        const hitRoot = hits.length ? findSatelliteRoot(hits[0].object) : null;
+
+        if (hitRoot) {
+            hitRoot.userData.spinBurst = 8.5;
+            hitRoot.userData.scaleBoost = 0.42;
+            pointerEnergy = Math.min(pointerEnergy + 1.1, 2.2);
+            if (tooltip) {
+                tooltip.textContent = hitRoot.userData.label;
+                tooltip.classList.add("is-visible");
+            }
+        }
+    };
+
+    canvas.addEventListener("click", handleCanvasClick);
+
     /* ==============================================
        08. POINTER PARALLAX (3D SCENE + CARD STAGE)
        ============================================== */
@@ -427,10 +547,19 @@ document.addEventListener("DOMContentLoaded", () => {
         targetPosY = 0;
         lastPointerX = null;
         lastPointerY = null;
+        hoveredSatellite = null;
+        tooltip?.classList.remove("is-visible");
     };
 
     const handlePointerMove = event => {
         if (!desktopPointer || reduceMotion) return;
+
+        const canvasRect = canvas.getBoundingClientRect();
+        if (canvasRect.width && canvasRect.height) {
+            pointerNDC.x = ((event.clientX - canvasRect.left) / canvasRect.width) * 2 - 1;
+            pointerNDC.y = -((event.clientY - canvasRect.top) / canvasRect.height) * 2 + 1;
+            updateSatelliteHover(event.clientX);
+        }
 
         const rect = container.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
@@ -595,22 +724,32 @@ document.addEventListener("DOMContentLoaded", () => {
             goldBeadMat.emissiveIntensity = 0.95 + Math.sin(elapsed * 1.9 + 1) * 0.3;
             techInnerMat.emissiveIntensity = 0.75 + Math.sin(elapsed * 2.6) * 0.25;
 
-            // Satellites self-spin + gentle floating bob
-            knotSat.rotation.x += delta * 0.58;
-            knotSat.rotation.y += delta * 0.75;
+            // Satellites self-spin + gentle floating bob + hover/click impulse
+            satellites.forEach(sat => {
+                const isHovered = sat === hoveredSatellite;
+                const targetScale = 1 + (isHovered ? 0.26 : 0) + sat.userData.scaleBoost;
+                const nextSatScale = sat.scale.x + (targetScale - sat.scale.x) * (1 - Math.exp(-9 * delta));
+                sat.scale.setScalar(nextSatScale);
+                sat.userData.scaleBoost *= Math.exp(-5.5 * delta);
+                sat.userData.spinBurst *= Math.exp(-3.4 * delta);
+            });
+
+            knotSat.rotation.x += delta * (0.58 + knotSat.userData.spinBurst * 0.5);
+            knotSat.rotation.y += delta * (0.75 + knotSat.userData.spinBurst);
             knotSat.position.y = 1.24 + Math.sin(elapsed * 1.15) * 0.09;
 
-            crystalMesh.rotation.y -= delta * 0.68;
-            crystalMesh.rotation.z += delta * 0.38;
+            crystalMesh.rotation.y -= delta * (0.68 + crystalMesh.userData.spinBurst);
+            crystalMesh.rotation.z += delta * (0.38 + crystalMesh.userData.spinBurst * 0.4);
             crystalMesh.position.y = -1.16 + Math.cos(elapsed * 1.05) * 0.09;
 
-            techNode.rotation.x += delta * 0.48;
-            techNode.rotation.y -= delta * 0.62;
+            techNode.rotation.x += delta * (0.48 + techNode.userData.spinBurst * 0.45);
+            techNode.rotation.y -= delta * (0.62 + techNode.userData.spinBurst);
             techNode.position.y = 1.18 + Math.sin(elapsed * 1.2 + 1.4) * 0.085;
 
             // Slow constellation rotation
             particles.rotation.y += delta * 0.07 * speedBoost;
             particles.rotation.x = Math.sin(elapsed * 0.22) * 0.07;
+            constellationMat.opacity = 0.18 + Math.sin(elapsed * 1.4) * 0.05;
 
             syncCardStageParallax(currentRotX, currentRotY, currentPosX, currentPosY);
         }
@@ -718,6 +857,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 motionQuery.removeEventListener("change", handleMotionChange);
             }
 
+            canvas.removeEventListener("click", handleCanvasClick);
             canvas.removeEventListener("webglcontextlost", handleContextLost);
             canvas.removeEventListener("webglcontextrestored", handleContextRestored);
 
@@ -732,4 +872,203 @@ document.addEventListener("DOMContentLoaded", () => {
         },
         { once: true }
     );
+
+    /* ==============================================
+       12. CONTACT BOX AMBIENT 3D WAVE FIELD
+       ============================================== */
+
+    const initContact3D = () => {
+        const contactBox = document.querySelector(".contact-box");
+        const contactCanvas = document.getElementById("contact-3d-canvas");
+        if (!contactBox || !contactCanvas) return;
+
+        let contactRenderer;
+        try {
+            contactRenderer = new THREE.WebGLRenderer({
+                canvas: contactCanvas,
+                alpha: true,
+                antialias: true,
+                powerPreference: "low-power"
+            });
+        } catch {
+            return;
+        }
+
+        contactRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        contactRenderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        const cScene = new THREE.Scene();
+        const cCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 50);
+        cCamera.position.set(0, 1.4, 5.2);
+        cCamera.lookAt(0, 0, 0);
+
+        const cols = 22;
+        const rows = 11;
+        const count = cols * rows;
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+
+        const blue = new THREE.Color(0x60a5fa);
+        const cyan = new THREE.Color(0x38bdf8);
+        const gold = new THREE.Color(0xffd166);
+
+        let idx = 0;
+        for (let ix = 0; ix < cols; ix++) {
+            for (let iz = 0; iz < rows; iz++) {
+                const x = (ix - cols / 2) * 0.48;
+                const z = (iz - rows / 2) * 0.45;
+                positions[idx * 3] = x;
+                positions[idx * 3 + 1] = 0;
+                positions[idx * 3 + 2] = z;
+
+                const c = idx % 11 === 0 ? gold : idx % 2 === 0 ? cyan : blue;
+                colors[idx * 3] = c.r;
+                colors[idx * 3 + 1] = c.g;
+                colors[idx * 3 + 2] = c.b;
+                idx++;
+            }
+        }
+
+        const waveGeom = new THREE.BufferGeometry();
+        waveGeom.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+        waveGeom.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+        const spriteTex = createParticleSprite();
+        const waveMat = new THREE.PointsMaterial({
+            size: 0.085,
+            map: spriteTex,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.72,
+            depthWrite: false,
+            sizeAttenuation: true
+        });
+
+        const wavePoints = new THREE.Points(waveGeom, waveMat);
+        wavePoints.position.y = -0.7;
+        cScene.add(wavePoints);
+
+        let cVisible = false;
+        let cRunning = false;
+        let cFrame = null;
+        let cElapsed = 0;
+        let cTargetX = 0;
+        let cTargetY = 0;
+        const cClock = new THREE.Clock();
+
+        const resizeContact = () => {
+            const w = contactBox.clientWidth;
+            const h = contactBox.clientHeight;
+            if (!w || !h) return;
+            cCamera.aspect = w / h;
+            cCamera.updateProjectionMatrix();
+            contactRenderer.setSize(w, h, false);
+            contactRenderer.render(cScene, cCamera);
+        };
+
+        const cResizeObs = new ResizeObserver(resizeContact);
+        cResizeObs.observe(contactBox);
+
+        const onContactPointer = event => {
+            if (!desktopPointer || reduceMotion) return;
+            const r = contactBox.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            cTargetX = ((event.clientX - r.left) / r.width - 0.5) * 0.25;
+            cTargetY = ((event.clientY - r.top) / r.height - 0.5) * 0.16;
+        };
+
+        const resetContactPointer = () => {
+            cTargetX = 0;
+            cTargetY = 0;
+        };
+
+        if (desktopPointer) {
+            contactBox.addEventListener("pointermove", onContactPointer, { passive: true });
+            contactBox.addEventListener("pointerleave", resetContactPointer);
+        }
+
+        const animateContact = () => {
+            if (!cRunning || !cVisible || document.hidden) {
+                cRunning = false;
+                return;
+            }
+            cFrame = requestAnimationFrame(animateContact);
+
+            const dt = Math.min(cClock.getDelta(), 0.05);
+            cElapsed += dt;
+
+            if (!reduceMotion) {
+                const posAttr = waveGeom.attributes.position;
+                let p = 0;
+                for (let ix = 0; ix < cols; ix++) {
+                    for (let iz = 0; iz < rows; iz++) {
+                        const y =
+                            Math.sin((ix + cElapsed * 1.4) * 0.42) * 0.2 +
+                            Math.cos((iz + cElapsed * 1.1) * 0.5) * 0.16;
+                        posAttr.setY(p, y);
+                        p++;
+                    }
+                }
+                posAttr.needsUpdate = true;
+
+                wavePoints.rotation.y += (cTargetX - wavePoints.rotation.y) * 0.06;
+                wavePoints.rotation.x += (cTargetY - wavePoints.rotation.x) * 0.06;
+            }
+
+            contactRenderer.render(cScene, cCamera);
+        };
+
+        const startContact = () => {
+            if (cRunning || !cVisible || document.hidden) return;
+            if (reduceMotion) {
+                contactRenderer.render(cScene, cCamera);
+                return;
+            }
+            cRunning = true;
+            cClock.getDelta();
+            animateContact();
+        };
+
+        const stopContact = () => {
+            cRunning = false;
+            if (cFrame !== null) {
+                cancelAnimationFrame(cFrame);
+                cFrame = null;
+            }
+        };
+
+        const cVisObs = new IntersectionObserver(
+            entries => {
+                entries.forEach(entry => {
+                    cVisible = entry.isIntersecting;
+                    if (cVisible) startContact();
+                    else stopContact();
+                });
+            },
+            { threshold: 0 }
+        );
+        cVisObs.observe(contactBox);
+
+        resizeContact();
+
+        window.addEventListener(
+            "pagehide",
+            () => {
+                stopContact();
+                cVisObs.disconnect();
+                cResizeObs.disconnect();
+                if (desktopPointer) {
+                    contactBox.removeEventListener("pointermove", onContactPointer);
+                    contactBox.removeEventListener("pointerleave", resetContactPointer);
+                }
+                waveGeom.dispose();
+                waveMat.dispose();
+                spriteTex.dispose();
+                contactRenderer.dispose();
+            },
+            { once: true }
+        );
+    };
+
+    initContact3D();
 });

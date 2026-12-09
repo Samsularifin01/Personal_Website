@@ -29,6 +29,14 @@
 </head>
 
 <body>
+    <!-- Intro Reveal Curtain -->
+    <div class="page-intro" id="page-intro" aria-hidden="true">
+        <div class="intro-inner">
+            <span class="intro-logo">SA<span>.</span></span>
+            <span class="intro-bar"></span>
+        </div>
+    </div>
+
     <!-- ========================================
          NAVIGASI
     ========================================= -->
@@ -43,6 +51,7 @@
                 <li><a href="#experience">Pengalaman</a></li>
                 <li><a href="#projects">Proyek</a></li>
                 <li><a href="#contact" class="nav-contact">Hubungi Saya</a></li>
+                <li class="nav-indicator" id="nav-indicator" aria-hidden="true"></li>
             </ul>
 
             <button class="cmd-trigger" id="cmd-trigger" type="button" aria-label="Buka command palette (Ctrl+K)" title="Navigasi cepat (Ctrl+K)">
@@ -71,8 +80,8 @@
                     </p>
 
                     <h1>
-                        Halo, saya<br />
-                        <span class="highlight">Samsul Arifin.</span>
+                        <span class="line-mask"><span class="line-inner">Halo, saya</span></span>
+                        <span class="line-mask"><span class="line-inner line-inner-delay"><span class="highlight">Samsul Arifin.</span></span></span>
                     </h1>
 
                     <h2 class="hero-role">
@@ -114,6 +123,9 @@
                     <!-- Interactive 3D Scene -->
                     <canvas id="hero-3d-canvas" class="hero-3d-canvas" aria-hidden="true"></canvas>
 
+                    <!-- 3D Satellite Tooltip -->
+                    <div class="hero-3d-tooltip" id="hero-3d-tooltip" aria-hidden="true"></div>
+
                     <!-- 3D Parallax Stage -->
                     <div class="hero-3d-stage">
                         <!-- Dekorasi belakang -->
@@ -140,23 +152,39 @@
         ========================================= -->
         <section class="section section-soft" id="about">
             <div class="container about-grid">
-                <div>
+                <div class="about-heading-col">
                     <p class="eyebrow">01 / TENTANG SAYA</p>
 
                     <h2 class="section-title">
                         Mengenal saya<br />
                         lebih dekat.
                     </h2>
+
+                    <div class="about-3d-ornament" aria-hidden="true">
+                        <div class="cube-3d">
+                            <span class="cube-face cube-front"></span>
+                            <span class="cube-face cube-back"></span>
+                            <span class="cube-face cube-right"></span>
+                            <span class="cube-face cube-left"></span>
+                            <span class="cube-face cube-top"></span>
+                            <span class="cube-face cube-bottom"></span>
+                        </div>
+                        <span class="about-ornament-caption">SOFTWARE &amp; UI CRAFT</span>
+                    </div>
                 </div>
 
                 <div class="about-copy">
-                    <p>
+                    <div class="about-line-track" aria-hidden="true">
+                        <span class="about-line-fill" id="about-line-fill"></span>
+                    </div>
+
+                    <p class="scroll-highlight-text">
                         Saya merupakan mahasiswa D3 Program Studi Manajemen Informatika
                         yang memiliki minat pada pengembangan perangkat lunak, khususnya
                         aplikasi berbasis web dan mobile.
                     </p>
 
-                    <p>
+                    <p class="scroll-highlight-text">
                         Saya terbiasa mengeksplorasi teknologi, menyusun solusi secara
                         bertahap, dan bekerja dengan memperhatikan fungsi serta pengalaman
                         pengguna. Saya ingin terus mengembangkan kemampuan melalui proyek
@@ -165,14 +193,17 @@
 
                     <div class="about-highlights">
                         <div class="about-stat">
+                            <span class="about-stat-icon" aria-hidden="true">🎓</span>
                             <span class="about-stat-label">Pendidikan</span>
                             <strong>D3 Manajemen Informatika</strong>
                         </div>
                         <div class="about-stat">
+                            <span class="about-stat-icon" aria-hidden="true">⚡</span>
                             <span class="about-stat-label">Fokus Utama</span>
                             <strong>Web &amp; Mobile Apps</strong>
                         </div>
                         <div class="about-stat">
+                            <span class="about-stat-icon" aria-hidden="true">🚀</span>
                             <span class="about-stat-label">Pengalaman</span>
                             <strong>Digital Marketing Intern</strong>
                         </div>
@@ -344,6 +375,40 @@
                         </div>
                     </article>
                 </div>
+
+                <!-- Tech Stack Infinite Marquee -->
+                <div class="tech-marquee" aria-label="Ringkasan teknologi">
+                    <div class="marquee-track">
+                        <div class="marquee-group">
+                            <span class="marquee-pill"><i class="devicon-html5-plain colored"></i> HTML5</span>
+                            <span class="marquee-pill"><i class="devicon-css3-plain colored"></i> CSS3</span>
+                            <span class="marquee-pill"><i class="devicon-javascript-plain colored"></i> JavaScript</span>
+                            <span class="marquee-pill"><i class="devicon-php-plain colored"></i> PHP</span>
+                            <span class="marquee-pill"><i class="devicon-laravel-original colored"></i> Laravel</span>
+                            <span class="marquee-pill"><i class="devicon-flutter-plain colored"></i> Flutter</span>
+                            <span class="marquee-pill"><i class="devicon-dart-plain colored"></i> Dart</span>
+                            <span class="marquee-pill"><i class="devicon-mysql-plain colored"></i> MySQL</span>
+                            <span class="marquee-pill"><i class="devicon-mongodb-plain colored"></i> MongoDB</span>
+                            <span class="marquee-pill"><i class="devicon-fastapi-plain colored"></i> FastAPI</span>
+                            <span class="marquee-pill"><i class="devicon-git-plain colored"></i> Git</span>
+                            <span class="marquee-pill"><i class="devicon-figma-plain colored"></i> Figma</span>
+                        </div>
+                        <div class="marquee-group" aria-hidden="true">
+                            <span class="marquee-pill"><i class="devicon-html5-plain colored"></i> HTML5</span>
+                            <span class="marquee-pill"><i class="devicon-css3-plain colored"></i> CSS3</span>
+                            <span class="marquee-pill"><i class="devicon-javascript-plain colored"></i> JavaScript</span>
+                            <span class="marquee-pill"><i class="devicon-php-plain colored"></i> PHP</span>
+                            <span class="marquee-pill"><i class="devicon-laravel-original colored"></i> Laravel</span>
+                            <span class="marquee-pill"><i class="devicon-flutter-plain colored"></i> Flutter</span>
+                            <span class="marquee-pill"><i class="devicon-dart-plain colored"></i> Dart</span>
+                            <span class="marquee-pill"><i class="devicon-mysql-plain colored"></i> MySQL</span>
+                            <span class="marquee-pill"><i class="devicon-mongodb-plain colored"></i> MongoDB</span>
+                            <span class="marquee-pill"><i class="devicon-fastapi-plain colored"></i> FastAPI</span>
+                            <span class="marquee-pill"><i class="devicon-git-plain colored"></i> Git</span>
+                            <span class="marquee-pill"><i class="devicon-figma-plain colored"></i> Figma</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -366,7 +431,13 @@
                     </p>
                 </div>
 
-                <article class="experience-card">
+                <div class="experience-timeline" id="experience-timeline">
+                    <div class="timeline-rail" aria-hidden="true">
+                        <span class="timeline-fill" id="timeline-fill"></span>
+                        <span class="timeline-node"></span>
+                    </div>
+
+                    <article class="experience-card">
                     <!-- Informasi Perusahaan -->
                     <div class="experience-header">
                         <div class="experience-icon">PG</div>
@@ -424,7 +495,8 @@
                             <span>Content Marketing</span>
                         </div>
                     </div>
-                </article>
+                    </article>
+                </div>
             </div>
         </section>
 
@@ -448,6 +520,7 @@
                 </div>
 
                 <div class="project-filters" role="tablist" aria-label="Filter proyek">
+                    <span class="filter-indicator" id="filter-indicator" aria-hidden="true"></span>
                     <button class="filter-btn is-active" type="button" data-filter="all" role="tab" aria-selected="true">
                         Semua <span class="filter-count">4</span>
                     </button>
@@ -569,6 +642,40 @@
                         </div>
                     </article>
                 </div>
+
+                <!-- Tech Stack Infinite Marquee -->
+                <div class="tech-marquee" aria-label="Ringkasan teknologi">
+                    <div class="marquee-track">
+                        <div class="marquee-group">
+                            <span class="marquee-pill"><i class="devicon-html5-plain colored"></i> HTML5</span>
+                            <span class="marquee-pill"><i class="devicon-css3-plain colored"></i> CSS3</span>
+                            <span class="marquee-pill"><i class="devicon-javascript-plain colored"></i> JavaScript</span>
+                            <span class="marquee-pill"><i class="devicon-php-plain colored"></i> PHP</span>
+                            <span class="marquee-pill"><i class="devicon-laravel-original colored"></i> Laravel</span>
+                            <span class="marquee-pill"><i class="devicon-flutter-plain colored"></i> Flutter</span>
+                            <span class="marquee-pill"><i class="devicon-dart-plain colored"></i> Dart</span>
+                            <span class="marquee-pill"><i class="devicon-mysql-plain colored"></i> MySQL</span>
+                            <span class="marquee-pill"><i class="devicon-mongodb-plain colored"></i> MongoDB</span>
+                            <span class="marquee-pill"><i class="devicon-fastapi-plain colored"></i> FastAPI</span>
+                            <span class="marquee-pill"><i class="devicon-git-plain colored"></i> Git</span>
+                            <span class="marquee-pill"><i class="devicon-figma-plain colored"></i> Figma</span>
+                        </div>
+                        <div class="marquee-group" aria-hidden="true">
+                            <span class="marquee-pill"><i class="devicon-html5-plain colored"></i> HTML5</span>
+                            <span class="marquee-pill"><i class="devicon-css3-plain colored"></i> CSS3</span>
+                            <span class="marquee-pill"><i class="devicon-javascript-plain colored"></i> JavaScript</span>
+                            <span class="marquee-pill"><i class="devicon-php-plain colored"></i> PHP</span>
+                            <span class="marquee-pill"><i class="devicon-laravel-original colored"></i> Laravel</span>
+                            <span class="marquee-pill"><i class="devicon-flutter-plain colored"></i> Flutter</span>
+                            <span class="marquee-pill"><i class="devicon-dart-plain colored"></i> Dart</span>
+                            <span class="marquee-pill"><i class="devicon-mysql-plain colored"></i> MySQL</span>
+                            <span class="marquee-pill"><i class="devicon-mongodb-plain colored"></i> MongoDB</span>
+                            <span class="marquee-pill"><i class="devicon-fastapi-plain colored"></i> FastAPI</span>
+                            <span class="marquee-pill"><i class="devicon-git-plain colored"></i> Git</span>
+                            <span class="marquee-pill"><i class="devicon-figma-plain colored"></i> Figma</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -577,7 +684,8 @@
         ========================================= -->
         <section class="section contact-section" id="contact">
             <div class="container contact-box">
-                <div>
+                <canvas id="contact-3d-canvas" class="contact-3d-canvas" aria-hidden="true"></canvas>
+                <div class="contact-intro">
                     <p class="eyebrow">05 / KONTAK</p>
 
                     <h2 class="section-title">
@@ -638,6 +746,29 @@
             <a href="#home" class="back-to-top"> Kembali ke atas ↑ </a>
         </div>
     </footer>
+
+    <!-- Project Quick-View Modal -->
+    <div class="project-modal-overlay" id="project-modal" aria-hidden="true">
+        <div class="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-project-title">
+            <button class="project-modal-close" id="modal-close-btn" type="button" aria-label="Tutup detail proyek">
+                ✕
+            </button>
+            <div class="project-modal-media">
+                <span class="project-modal-badge" id="modal-project-badge"></span>
+                <img src="" alt="" id="modal-project-image" />
+            </div>
+            <div class="project-modal-body">
+                <p class="project-category" id="modal-project-category"></p>
+                <h3 id="modal-project-title"></h3>
+                <p class="project-modal-desc" id="modal-project-desc"></p>
+                <div class="project-modal-actions">
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="button button-primary" id="modal-project-link">
+                        Buka di GitHub <span>↗</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- JavaScript -->
     <script src="js/script.js"></script>
