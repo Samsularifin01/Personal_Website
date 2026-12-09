@@ -17,11 +17,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
         rel="stylesheet" />
 
     <!-- CSS -->
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsiv.css" />
 
     <!-- Devicon -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
@@ -35,12 +36,6 @@
         <nav class="navbar container">
             <a class="logo" href="#home">SA<span>.</span></a>
 
-            <button class="menu-toggle" id="menu-toggle" aria-label="Buka menu" aria-expanded="false">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
             <ul class="nav-links" id="nav-links">
                 <li><a href="#home">Beranda</a></li>
                 <li><a href="#about">Tentang</a></li>
@@ -49,6 +44,17 @@
                 <li><a href="#projects">Proyek</a></li>
                 <li><a href="#contact" class="nav-contact">Hubungi Saya</a></li>
             </ul>
+
+            <button class="cmd-trigger" id="cmd-trigger" type="button" aria-label="Buka command palette (Ctrl+K)" title="Navigasi cepat (Ctrl+K)">
+                <span class="cmd-trigger-icon">⌘</span>
+                <kbd>Ctrl K</kbd>
+            </button>
+
+            <button class="menu-toggle" id="menu-toggle" aria-label="Buka menu" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
         </nav>
     </header>
 
@@ -70,8 +76,8 @@
                     </h1>
 
                     <h2 class="hero-role">
-                        Web & Mobile Developer
-                        <span class="role-indicator"></span>
+                        <span class="role-text" id="hero-role-text">Web & Mobile Developer</span>
+                        <span class="role-indicator" aria-hidden="true"></span>
                     </h2>
 
                     <p class="hero-description">
@@ -118,6 +124,8 @@
                             <img src="assets/Gua.png" alt="Foto Samsul Arifin" class="profile-photo" />
                         </div>
 
+                        
+
                         <div class="floating-note">
                             <span>⌘</span>
                             Creative problem solver
@@ -154,6 +162,21 @@
                         pengguna. Saya ingin terus mengembangkan kemampuan melalui proyek
                         dan pengalaman nyata.
                     </p>
+
+                    <div class="about-highlights">
+                        <div class="about-stat">
+                            <span class="about-stat-label">Pendidikan</span>
+                            <strong>D3 Manajemen Informatika</strong>
+                        </div>
+                        <div class="about-stat">
+                            <span class="about-stat-label">Fokus Utama</span>
+                            <strong>Web &amp; Mobile Apps</strong>
+                        </div>
+                        <div class="about-stat">
+                            <span class="about-stat-label">Pengalaman</span>
+                            <strong>Digital Marketing Intern</strong>
+                        </div>
+                    </div>
 
                     <a class="text-link" href="#contact">
                         Mari terhubung <span>→</span>
@@ -424,9 +447,21 @@
                     </p>
                 </div>
 
+                <div class="project-filters" role="tablist" aria-label="Filter proyek">
+                    <button class="filter-btn is-active" type="button" data-filter="all" role="tab" aria-selected="true">
+                        Semua <span class="filter-count">4</span>
+                    </button>
+                    <button class="filter-btn" type="button" data-filter="mobile" role="tab" aria-selected="false">
+                        Mobile App <span class="filter-count">2</span>
+                    </button>
+                    <button class="filter-btn" type="button" data-filter="web" role="tab" aria-selected="false">
+                        Web Development <span class="filter-count">2</span>
+                    </button>
+                </div>
+
                 <div class="projects-grid">
                     <!-- Vision Aid -->
-                    <article class="project-card">
+                    <article class="project-card" data-category="mobile">
                         <div class="project-visual project-visual-blue">
                             <span class="project-label"> MOBILE APP </span>
 
@@ -453,8 +488,8 @@
                     </article>
 
                     <!-- Insomnic App -->
-                    <article class="project-card">
-                        <div class="project-visual project-visual-yellow">
+                    <article class="project-card" data-category="mobile">
+                        <div class="project-visual project-visual-indigo">
                             <span class="project-label"> MOBILE APP </span>
 
                             <img src="assets/images/Poster_Insomnic.jpg" alt="Preview aplikasi Insomnic"
@@ -480,8 +515,8 @@
                     </article>
 
                     <!-- Website Dashboard Admin -->
-                    <article class="project-card">
-                        <div class="project-visual project-visual-yellow">
+                    <article class="project-card" data-category="web">
+                        <div class="project-visual project-visual-amber">
                             <span class="project-label"> WEB DEVELOPMENT </span>
 
                             <img src="assets/images/Poster_Simarsif.jpg" alt="Preview website dashboard admin"
@@ -508,8 +543,8 @@
                     </article>
 
                     <!-- Laundryq -->
-                    <article class="project-card">
-                        <div class="project-visual project-visual-yellow">
+                    <article class="project-card" data-category="web">
+                        <div class="project-visual project-visual-emerald">
                             <span class="project-label"> WEB DEVELOPMENT </span>
 
                             <img src="assets/images/Poster_Laundryq.jpg" alt="Preview aplikasi Laundryq"
@@ -557,23 +592,31 @@
                 </div>
 
                 <div class="contact-details">
-                    <p class="contact-label">EMAIL</p>
+                    <div class="contact-item">
+                        <div class="contact-item-meta">
+                            <p class="contact-label">EMAIL</p>
+                            <a href="mailto:smsularifin07@gmail.com">
+                                smsularifin07@gmail.com <span>↗</span>
+                            </a>
+                        </div>
+                        <button class="copy-email-btn" id="copy-email-btn" type="button" data-email="smsularifin07@gmail.com" aria-label="Salin alamat email">
+                            Salin
+                        </button>
+                    </div>
 
-                    <a href="mailto:smsularifin07@gmail.com">
-                        smsularifin07@gmail.com ↗
+                    <a class="contact-item contact-item-link" href="https://github.com/samsularifin01" target="_blank" rel="noopener noreferrer">
+                        <div class="contact-item-meta">
+                            <p class="contact-label">GITHUB</p>
+                            <span class="contact-value">github.com/samsularifin01 <span>↗</span></span>
+                        </div>
                     </a>
 
-                    <p class="contact-label">GITHUB</p>
-
-                    <a href="https://github.com/samsularifin01" target="_blank" rel="noopener noreferrer">
-                        github.com/samsularifin01 ↗
-                    </a>
-
-                    <p class="contact-label">LINKEDIN</p>
-
-                    <a href="https://www.linkedin.com/in/samsul-arifin-09733b421/" target="_blank"
+                    <a class="contact-item contact-item-link" href="https://www.linkedin.com/in/samsul-arifin-09733b421/" target="_blank"
                         rel="noopener noreferrer">
-                        Profil LinkedIn Saya ↗
+                        <div class="contact-item-meta">
+                            <p class="contact-label">LINKEDIN</p>
+                            <span class="contact-value">Profil LinkedIn Saya <span>↗</span></span>
+                        </div>
                     </a>
                 </div>
             </div>

@@ -413,6 +413,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentPosX = 0;
     let currentPosY = 0;
 
+    let lastPointerX = null;
+    let lastPointerY = null;
+    let pointerEnergy = 0;
+    let scrollFactor = 0;
+
     const interactiveRoot = heroSection || container;
 
     const resetPointerTargets = () => {
@@ -420,6 +425,8 @@ document.addEventListener("DOMContentLoaded", () => {
         targetRotY = 0;
         targetPosX = 0;
         targetPosY = 0;
+        lastPointerX = null;
+        lastPointerY = null;
     };
 
     const handlePointerMove = event => {
@@ -428,17 +435,38 @@ document.addEventListener("DOMContentLoaded", () => {
         const rect = container.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
 
+        if (lastPointerX !== null && lastPointerY !== null) {
+            const dx = event.clientX - lastPointerX;
+            const dy = event.clientY - lastPointerY;
+            const speed = Math.min(Math.hypot(dx, dy) / 40, 1.5);
+            pointerEnergy = Math.min(pointerEnergy + speed * 0.35, 1.8);
+        }
+        lastPointerX = event.clientX;
+        lastPointerY = event.clientY;
+
         const nx = (event.clientX - (rect.left + rect.width / 2)) / (rect.width * 0.85);
         const ny = (event.clientY - (rect.top + rect.height / 2)) / (rect.height * 0.85);
 
         const clampedX = Math.max(-1, Math.min(1, nx));
         const clampedY = Math.max(-1, Math.min(1, ny));
 
-        targetRotY = clampedX * 0.38;
-        targetRotX = clampedY * 0.28;
-        targetPosX = clampedX * 0.14;
-        targetPosY = -clampedY * 0.14;
+        targetRotY = clampedX * 0.42;
+        targetRotX = clampedY * 0.3;
+        targetPosX = clampedX * 0.16;
+        targetPosY = -clampedY * 0.16;
     };
+
+    const handleScroll = () => {
+        if (reduceMotion) {
+            scrollFactor = 0;
+            return;
+        }
+        const heroHeight = heroSection ? heroSection.offsetHeight : 700;
+        scrollFactor = Math.min(Math.max(window.scrollY / Math.max(heroHeight, 1), 0), 1.2);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
 
     if (desktopPointer) {
         interactiveRoot.addEventListener("pointermove", handlePointerMove, {
@@ -474,10 +502,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         camera.aspect = width / height;
 
-        if (width < 420) {
-            camera.position.z = 8.3;
-        } else if (width < 680) {
-            camera.position.z = 7.6;
+        if (width < 390) {
+            camera.position.z = 8.7;
+        } else if (width < 540) {
+            camera.position.z = 7.9;
+        } else if (width < 720) {
+            camera.position.z = 7.4;
         } else {
             camera.position.z = 7.0;
         }
@@ -506,9 +536,14 @@ document.addEventListener("DOMContentLoaded", () => {
     let elapsed = 0;
 
     const renderStatic = () => {
+        mainGroup.scale.setScalar(1);
         syncCardStageParallax(0, 0, 0, 0);
         renderer.render(scene, camera);
     };
+
+    if (!reduceMotion) {
+        mainGroup.scale.setScalar(0.78);
+    }
 
     const animate = () => {
         if (!isRunning || !isVisible || document.hidden) {
@@ -523,44 +558,59 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!reduceMotion) {
             const damp = 1 - Math.exp(-5.5 * delta);
+            const scaleDamp = 1 - Math.exp(-4.2 * delta);
+
+            const nextScale = mainGroup.scale.x + (1 - mainGroup.scale.x) * scaleDamp;
+            mainGroup.scale.setScalar(nextScale);
+
+            pointerEnergy *= Math.exp(-2.8 * delta);
+            const speedBoost = 1 + pointerEnergy;
 
             currentRotX += (targetRotX - currentRotX) * damp;
             currentRotY += (targetRotY - currentRotY) * damp;
             currentPosX += (targetPosX - currentPosX) * damp;
             currentPosY += (targetPosY - currentPosY) * damp;
 
-            const floatOffset = Math.sin(elapsed * 0.9) * 0.045;
+            const floatOffset = Math.sin(elapsed * 0.95) * 0.05;
 
-            mainGroup.rotation.x = currentRotX + Math.sin(elapsed * 0.45) * 0.03;
-            mainGroup.rotation.y = currentRotY + Math.cos(elapsed * 0.35) * 0.04;
+            mainGroup.rotation.x =
+                currentRotX + Math.sin(elapsed * 0.45) * 0.035 + scrollFactor * 0.18;
+            mainGroup.rotation.y =
+                currentRotY + Math.cos(elapsed * 0.35) * 0.045 + scrollFactor * 0.28;
             mainGroup.position.x = currentPosX;
-            mainGroup.position.y = currentPosY + floatOffset;
+            mainGroup.position.y = currentPosY + floatOffset - scrollFactor * 0.25;
 
-            // Rings orbital spin
-            ring1.rotation.z += delta * 0.32;
-            ring2.rotation.z -= delta * 0.24;
-            ring3.rotation.z += delta * 0.18;
+            // Rings orbital spin with pointer velocity boost
+            ring1.rotation.z += delta * 0.34 * speedBoost;
+            ring2.rotation.z -= delta * 0.26 * speedBoost;
+            ring3.rotation.z += delta * 0.2 * speedBoost;
 
             // Subtle gyro precession
-            ring1Pivot.rotation.x = 1.12 + Math.sin(elapsed * 0.4) * 0.06;
-            ring2Pivot.rotation.y = -0.92 + Math.cos(elapsed * 0.35) * 0.06;
+            ring1Pivot.rotation.x = 1.12 + Math.sin(elapsed * 0.42) * 0.075;
+            ring2Pivot.rotation.y = -0.92 + Math.cos(elapsed * 0.38) * 0.075;
+
+            // Pulsing energy beads & inner tech core
+            blueBeadMat.emissiveIntensity = 1.0 + Math.sin(elapsed * 2.4) * 0.35;
+            cyanBeadMat.emissiveIntensity = 1.1 + Math.cos(elapsed * 2.1) * 0.35;
+            goldBeadMat.emissiveIntensity = 0.95 + Math.sin(elapsed * 1.9 + 1) * 0.3;
+            techInnerMat.emissiveIntensity = 0.75 + Math.sin(elapsed * 2.6) * 0.25;
 
             // Satellites self-spin + gentle floating bob
-            knotSat.rotation.x += delta * 0.55;
-            knotSat.rotation.y += delta * 0.72;
-            knotSat.position.y = 1.24 + Math.sin(elapsed * 1.15) * 0.08;
+            knotSat.rotation.x += delta * 0.58;
+            knotSat.rotation.y += delta * 0.75;
+            knotSat.position.y = 1.24 + Math.sin(elapsed * 1.15) * 0.09;
 
-            crystalMesh.rotation.y -= delta * 0.65;
-            crystalMesh.rotation.z += delta * 0.35;
-            crystalMesh.position.y = -1.16 + Math.cos(elapsed * 1.05) * 0.08;
+            crystalMesh.rotation.y -= delta * 0.68;
+            crystalMesh.rotation.z += delta * 0.38;
+            crystalMesh.position.y = -1.16 + Math.cos(elapsed * 1.05) * 0.09;
 
-            techNode.rotation.x += delta * 0.45;
-            techNode.rotation.y -= delta * 0.6;
-            techNode.position.y = 1.18 + Math.sin(elapsed * 1.2 + 1.4) * 0.075;
+            techNode.rotation.x += delta * 0.48;
+            techNode.rotation.y -= delta * 0.62;
+            techNode.position.y = 1.18 + Math.sin(elapsed * 1.2 + 1.4) * 0.085;
 
             // Slow constellation rotation
-            particles.rotation.y += delta * 0.065;
-            particles.rotation.x = Math.sin(elapsed * 0.22) * 0.06;
+            particles.rotation.y += delta * 0.07 * speedBoost;
+            particles.rotation.x = Math.sin(elapsed * 0.22) * 0.07;
 
             syncCardStageParallax(currentRotX, currentRotY, currentPosX, currentPosY);
         }
@@ -656,6 +706,7 @@ document.addEventListener("DOMContentLoaded", () => {
             stopAnimation();
             visibilityObserver.disconnect();
             resizeObserver.disconnect();
+            window.removeEventListener("scroll", handleScroll);
             document.removeEventListener("visibilitychange", handleVisibilityChange);
 
             if (desktopPointer) {

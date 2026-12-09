@@ -126,6 +126,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    document.querySelectorAll(".skill-list").forEach(list => {
+        [...list.querySelectorAll(".skill-item")].forEach((item, index) => {
+            item.style.setProperty("--item-index", index);
+        });
+    });
+
     if ("IntersectionObserver" in window && !reduceMotion) {
         const revealObserver = new IntersectionObserver(
             (entries, observer) => {
@@ -433,7 +439,130 @@ document.addEventListener("DOMContentLoaded", () => {
     updateHeader();
 
     /* =================================================
-       12. COMMAND PALETTE — CTRL + K
+       12. HERO ROLE ROTATOR
+       ================================================= */
+
+    const roleTextEl = document.getElementById("hero-role-text");
+    if (roleTextEl && !reduceMotion) {
+        const roles = [
+            "Web & Mobile Developer",
+            "Flutter & Laravel Builder",
+            "UI-Focused Developer"
+        ];
+        let roleIndex = 0;
+
+        setInterval(() => {
+            roleTextEl.classList.add("is-switching");
+            setTimeout(() => {
+                roleIndex = (roleIndex + 1) % roles.length;
+                roleTextEl.textContent = roles[roleIndex];
+                roleTextEl.classList.remove("is-switching");
+            }, 320);
+        }, 3600);
+    }
+
+    /* =================================================
+       13. PROJECT CATEGORY FILTER
+       ================================================= */
+
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const projectCards = document.querySelectorAll(".project-card[data-category]");
+
+    if (filterButtons.length && projectCards.length) {
+        filterButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                const filter = button.dataset.filter;
+
+                filterButtons.forEach(btn => {
+                    const active = btn === button;
+                    btn.classList.toggle("is-active", active);
+                    btn.setAttribute("aria-selected", String(active));
+                });
+
+                let visibleIndex = 0;
+                projectCards.forEach(card => {
+                    const matches =
+                        filter === "all" || card.dataset.category === filter;
+
+                    card.classList.remove("is-entering");
+
+                    if (matches) {
+                        card.classList.remove("is-hidden");
+                        card.classList.add("is-visible");
+                        card.style.animationDelay = `${visibleIndex * 70}ms`;
+                        void card.offsetWidth;
+                        card.classList.add("is-entering");
+                        visibleIndex += 1;
+                    } else {
+                        card.classList.add("is-hidden");
+                    }
+                });
+            });
+        });
+    }
+
+    /* =================================================
+       14. TOAST & COPY EMAIL
+       ================================================= */
+
+    const toast = document.createElement("div");
+    toast.className = "toast-notification";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.innerHTML = `<span class="toast-dot" aria-hidden="true"></span><span class="toast-message"></span>`;
+    body.appendChild(toast);
+
+    const toastMessage = toast.querySelector(".toast-message");
+    let toastTimer = null;
+
+    const showToast = message => {
+        if (!toastMessage) return;
+        toastMessage.textContent = message;
+        toast.classList.add("is-visible");
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toast.classList.remove("is-visible");
+        }, 2600);
+    };
+
+    const copyEmailAddress = async email => {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(email);
+            return;
+        }
+        const tempInput = document.createElement("textarea");
+        tempInput.value = email;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        tempInput.remove();
+    };
+
+    const copyEmailBtn = document.getElementById("copy-email-btn");
+    if (copyEmailBtn) {
+        copyEmailBtn.addEventListener("click", async () => {
+            const email = copyEmailBtn.dataset.email || "smsularifin07@gmail.com";
+            try {
+                await copyEmailAddress(email);
+                copyEmailBtn.textContent = "Tersalin ✓";
+                copyEmailBtn.classList.add("is-copied");
+                showToast("Email disalin ke clipboard!");
+                setTimeout(() => {
+                    copyEmailBtn.textContent = "Salin";
+                    copyEmailBtn.classList.remove("is-copied");
+                }, 2200);
+            } catch {
+                showToast("Gagal menyalin email.");
+            }
+        });
+    }
+
+    /* =================================================
+       15. COMMAND PALETTE — CTRL + K
        ================================================= */
 
     const commands = [
@@ -466,6 +595,15 @@ document.addEventListener("DOMContentLoaded", () => {
             name: "Kontak",
             detail: "Hubungi saya",
             action: () => (location.hash = "contact")
+        },
+        {
+            name: "Salin Email",
+            detail: "smsularifin07@gmail.com",
+            action: () => {
+                copyEmailAddress("smsularifin07@gmail.com")
+                    .then(() => showToast("Email disalin ke clipboard!"))
+                    .catch(() => showToast("Gagal menyalin email."));
+            }
         },
         {
             name: "GitHub",
@@ -524,8 +662,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const commandInput = palette.querySelector(".command-input");
     const commandResults = palette.querySelector(".command-results");
+    const cmdTrigger = document.getElementById("cmd-trigger");
     let currentFiltered = commands;
+    let selectedIndex = 0;
     let lastFocused = null;
+
+    const highlightCommandItem = () => {
+        const items = commandResults.querySelectorAll(".command-item");
+        items.forEach((item, index) => {
+            item.classList.toggle("is-selected", index === selectedIndex);
+        });
+        if (items[selectedIndex]) {
+            items[selectedIndex].scrollIntoView({ block: "nearest" });
+        }
+    };
 
     const renderCommands = (query = "") => {
         const q = query.trim().toLowerCase();
@@ -535,6 +685,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 command.detail.toLowerCase().includes(q)
         );
 
+        selectedIndex = 0;
         commandResults.innerHTML = "";
 
         if (!currentFiltered.length) {
@@ -543,9 +694,10 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        currentFiltered.forEach(command => {
+        currentFiltered.forEach((command, index) => {
             const button = document.createElement("button");
             button.className = "command-item";
+            if (index === 0) button.classList.add("is-selected");
             button.type = "button";
 
             const name = document.createElement("span");
@@ -557,6 +709,11 @@ document.addEventListener("DOMContentLoaded", () => {
             detail.textContent = command.detail;
 
             button.append(name, detail);
+
+            button.addEventListener("mouseenter", () => {
+                selectedIndex = index;
+                highlightCommandItem();
+            });
 
             button.addEventListener("click", () => {
                 closePalette();
@@ -592,13 +749,33 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     commandInput.addEventListener("keydown", event => {
+        if (event.key === "ArrowDown" && currentFiltered.length) {
+            event.preventDefault();
+            selectedIndex = (selectedIndex + 1) % currentFiltered.length;
+            highlightCommandItem();
+            return;
+        }
+
+        if (event.key === "ArrowUp" && currentFiltered.length) {
+            event.preventDefault();
+            selectedIndex =
+                (selectedIndex - 1 + currentFiltered.length) %
+                currentFiltered.length;
+            highlightCommandItem();
+            return;
+        }
+
         if (event.key === "Enter" && currentFiltered.length) {
             event.preventDefault();
-            const first = currentFiltered[0];
+            const chosen = currentFiltered[selectedIndex] || currentFiltered[0];
             closePalette();
-            first.action();
+            chosen.action();
         }
     });
+
+    if (cmdTrigger) {
+        cmdTrigger.addEventListener("click", openPalette);
+    }
 
     palette.addEventListener("click", event => {
         if (event.target === palette) {

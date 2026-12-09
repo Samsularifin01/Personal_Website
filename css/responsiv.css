@@ -1,0 +1,569 @@
+/* ========================================
+   SA PORTFOLIO — RESPONSIVE ARCHITECTURE
+   File: css/responsiv.css
+   ======================================== */
+
+/* 1. Large Tablets & Compact Laptops (<= 1080px) */
+@media (max-width: 1080px) {
+    .container {
+        width: min(1040px, calc(100% - 40px));
+    }
+
+    .hero {
+        padding-top: 88px;
+        padding-bottom: 96px;
+    }
+
+    .hero-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 36px;
+    }
+
+    .floating-chip {
+        left: -26px;
+    }
+
+    .floating-note {
+        right: -24px;
+    }
+
+    .about-grid {
+        gap: 48px;
+    }
+
+    .skills-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .contact-box {
+        gap: 40px;
+        padding: 44px;
+    }
+}
+
+/* 2. Tablets & Small Laptops (<= 900px) */
+@media (max-width: 900px) {
+    .section {
+        padding: 84px 0;
+    }
+
+    .navbar {
+        min-height: 70px;
+        gap: 12px;
+    }
+
+    .cmd-trigger {
+        margin-left: auto;
+        padding: 8px 11px;
+    }
+
+    .cmd-trigger kbd {
+        display: none;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .nav-links {
+        position: absolute;
+        top: 70px;
+        right: 0;
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        margin-left: 0;
+        padding: 14px 24px 24px;
+        background: rgba(255, 255, 255, 0.97);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+        border-bottom: 1px solid var(--color-border);
+        box-shadow: 0 20px 44px rgba(15, 23, 42, 0.09);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-10px);
+        transition:
+            opacity 0.25s ease,
+            transform 0.3s var(--ease-modern),
+            visibility 0.25s ease;
+    }
+
+    .nav-links.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+
+    .nav-links a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 10px 4px;
+        font-size: 0.96rem;
+    }
+
+    .nav-links a:not(.nav-contact)::after {
+        bottom: 6px;
+    }
+
+    .nav-links .nav-contact {
+        justify-content: center;
+        margin-top: 10px;
+        padding: 12px 18px;
+        text-align: center;
+    }
+
+    .hero {
+        padding-top: 64px;
+        padding-bottom: 84px;
+    }
+
+    .hero::before {
+        width: 360px;
+        height: 360px;
+        right: -160px;
+    }
+
+    .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 42px;
+        text-align: center;
+    }
+
+    .hero-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .hero-role {
+        justify-content: center;
+    }
+
+    .hero-description {
+        max-width: 580px;
+    }
+
+    .hero-actions,
+    .social-links {
+        justify-content: center;
+    }
+
+    .hero-art {
+        min-height: 410px;
+    }
+
+    .hero-3d-canvas {
+        inset: -32px;
+        width: calc(100% + 64px);
+        height: calc(100% + 64px);
+    }
+
+    .floating-chip {
+        left: -38px;
+    }
+
+    .floating-note {
+        right: -38px;
+    }
+
+    .about-grid,
+    .contact-box {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .about-highlights {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .section-heading-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .section-intro {
+        max-width: 560px;
+    }
+
+    .projects-grid {
+        gap: 20px;
+    }
+
+    .project-visual {
+        height: clamp(195px, 28vw, 236px);
+    }
+
+    .contact-box {
+        padding: 38px 34px;
+        border-radius: 15px;
+    }
+}
+
+/* 3. Landscape Phones & Portrait Tablets (<= 720px) */
+@media (max-width: 720px) {
+    .container {
+        width: min(100% - 32px, 560px);
+    }
+
+    .section {
+        padding: 72px 0;
+    }
+
+    .about-highlights {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .projects-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .project-visual {
+        height: clamp(205px, 52vw, 260px);
+    }
+
+    .project-card.is-tilting,
+    .skill-card.is-tilting {
+        transform: none;
+    }
+
+    .experience-card {
+        padding: 26px 22px;
+    }
+
+    .footer-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+}
+
+/* 4. Standard Mobile (<= 600px) */
+@media (max-width: 600px) {
+    .hero {
+        padding-top: 52px;
+        padding-bottom: 72px;
+    }
+
+    .hero::before {
+        top: 32%;
+        right: -210px;
+        width: 280px;
+        height: 280px;
+    }
+
+    .hero h1 {
+        font-size: clamp(2.55rem, 12vw, 3.6rem);
+        letter-spacing: -0.04em;
+    }
+
+    .hero h2 {
+        font-size: 1.12rem;
+    }
+
+    .hero-art {
+        min-height: 365px;
+        margin-top: 6px;
+    }
+
+    .hero-3d-canvas {
+        inset: -18px;
+        width: calc(100% + 36px);
+        height: calc(100% + 36px);
+    }
+
+    .hero-3d-stage {
+        width: 224px;
+        height: 284px;
+    }
+
+    .profile-photo {
+        height: 330px;
+        bottom: -34px;
+    }
+
+    .floating-chip {
+        left: -20px;
+        top: 16px;
+        padding: 7px 11px;
+        font-size: 0.66rem;
+    }
+
+    .floating-note {
+        right: -18px;
+        bottom: 14px;
+        padding: 9px 13px;
+        font-size: 0.75rem;
+    }
+
+    .skills-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+
+    .skill-card {
+        padding: 22px 19px;
+        border-radius: 12px;
+    }
+
+    .skill-card-top {
+        margin-bottom: 18px;
+    }
+
+    .skill-card h3 {
+        font-size: 1rem;
+    }
+
+    .skill-description {
+        margin-bottom: 18px;
+    }
+
+    .skill-item {
+        padding: 8px 11px;
+        font-size: 12px;
+    }
+
+    .experience-card {
+        padding: 22px 18px;
+        border-radius: 12px;
+    }
+
+    .experience-header {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-bottom: 18px;
+    }
+
+    .experience-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.05rem;
+    }
+
+    .experience-company h3 {
+        font-size: 1rem;
+    }
+
+    .experience-type {
+        margin-left: 0;
+    }
+
+    .experience-role h4 {
+        font-size: 1.1rem;
+    }
+
+    .project-filters {
+        display: flex;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .project-filters::-webkit-scrollbar {
+        display: none;
+    }
+
+    .filter-btn {
+        flex: 1 0 auto;
+        justify-content: center;
+        padding: 9px 13px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    .project-card {
+        border-radius: 12px;
+    }
+
+    .project-info {
+        padding: 21px 19px;
+    }
+
+    .project-info h3 {
+        font-size: 1.22rem;
+    }
+
+    .contact-section {
+        padding-top: 68px;
+        padding-bottom: 72px;
+    }
+
+    .contact-box {
+        gap: 26px;
+        padding: 28px 20px;
+        border-radius: 14px;
+    }
+
+    .contact-box::after {
+        width: 210px;
+        height: 210px;
+    }
+
+    .contact-item {
+        padding: 14px 15px;
+    }
+
+    .command-overlay {
+        padding: 10vh 14px 20px;
+    }
+
+    .command-header {
+        padding: 14px 15px;
+        gap: 10px;
+    }
+
+    .command-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px;
+    }
+
+    .command-detail {
+        text-align: left;
+    }
+
+    .command-footer {
+        font-size: 8px;
+        padding: 11px 14px;
+    }
+
+    .toast-notification {
+        max-width: calc(100vw - 32px);
+        bottom: 18px;
+        padding: 10px 15px;
+        font-size: 0.8rem;
+        text-align: center;
+    }
+}
+
+/* 5. Small Mobile (<= 440px) */
+@media (max-width: 440px) {
+    .container {
+        width: calc(100% - 28px);
+    }
+
+    .eyebrow {
+        font-size: 0.67rem;
+        letter-spacing: 1px;
+        padding: 5px 10px;
+    }
+
+    .hero-actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .button {
+        width: 100%;
+    }
+
+    .hero-art {
+        min-height: 335px;
+    }
+
+    .hero-3d-stage {
+        width: 204px;
+        height: 260px;
+    }
+
+    .profile-photo {
+        height: 300px;
+        bottom: -30px;
+    }
+
+    .floating-chip {
+        left: -10px;
+        top: 12px;
+        padding: 6px 10px;
+        font-size: 0.63rem;
+    }
+
+    .floating-note {
+        right: -10px;
+        bottom: 10px;
+        padding: 8px 11px;
+        font-size: 0.72rem;
+    }
+
+    .contact-item {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .copy-email-btn {
+        width: 100%;
+        text-align: center;
+        padding: 9px 12px;
+    }
+}
+
+/* 6. Extra-Small Screens (<= 360px) */
+@media (max-width: 360px) {
+    .hero h1 {
+        font-size: 2.25rem;
+    }
+
+    .section-title {
+        font-size: 1.95rem;
+    }
+
+    .hero-3d-stage {
+        width: 186px;
+        height: 238px;
+    }
+
+    .profile-photo {
+        height: 274px;
+        bottom: -26px;
+    }
+
+    .floating-chip {
+        left: -6px;
+    }
+
+    .floating-note {
+        right: -6px;
+    }
+}
+
+/* 7. Landscape Short Viewports */
+@media (max-height: 640px) and (orientation: landscape) {
+    .hero {
+        padding-top: 48px;
+        padding-bottom: 56px;
+    }
+
+    .command-overlay {
+        padding-top: 6vh;
+    }
+
+    .command-results {
+        max-height: 48vh;
+    }
+}
+
+/* 8. Touch Devices (Prevent sticky hover lifts) */
+@media (hover: none) and (pointer: coarse) {
+    .skill-card:hover:not(.is-tilting),
+    .project-card:hover:not(.is-tilting),
+    .experience-card:hover,
+    .about-stat:hover,
+    .button:hover,
+    .contact-item:hover {
+        transform: none;
+    }
+
+    .button:active {
+        transform: scale(0.97);
+    }
+}
